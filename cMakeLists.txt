@@ -50,6 +50,7 @@ target_include_directories(orderbook_lib PUBLIC include)
 add_executable(orderbook_tests
   tests/test_order.cpp
   tests/test_engine.cpp
+  tests/test_event_log.cpp
   tests/differential/test_snapshot.cpp
   tests/differential/test_differential.cpp
   tests/differential/test_market_data.cpp

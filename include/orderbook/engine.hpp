@@ -46,8 +46,9 @@ struct ModifyResult {
 // The book can be reconstructed from the log at any time via replay().
 class Engine {
 public:
-    explicit Engine(const std::string& log_path)
-        : log_(log_path)
+    explicit Engine(const std::string& log_path,
+                    DurabilityPolicy policy = DurabilityPolicy::Buffered)
+        : log_(log_path, policy)
     {}
 
     // ── add (with event sink) ────────────────────────────────────────────────
@@ -378,6 +379,10 @@ public:
     }
 
     void flush() { log_.flush(); }
+    void sync()  { log_.sync(); }
+
+    EventLog&       log()       { return log_; }
+    const EventLog& log() const { return log_; }
 
     const OrderBook& book()     const { return book_; }
     const std::string& log_path() const { return log_.path(); }
