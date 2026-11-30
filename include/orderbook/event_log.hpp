@@ -726,6 +726,95 @@ public:
 #endif
     }
 
+    // ── Log Compaction & Segment Retirement ──────────────────────────────────
+    // Rewrites the WAL file keeping only records with sequence_number > max_seq.
+    // Earlier records are retired because they are already captured in a snapshot.
+    // Atomically replaces the log file and returns the count of retired records.
+    size_t compact_up_to(uint64_t max_seq) {
+        if (!fp_) return 0;
+        flush();
+
+        auto res = BinaryLogReader::read(path_);
+        if (res.records.empty()) return 0;
+
+        std::vector<LogRecord> surviving;
+        surviving.reserve(res.records.size());
+        size_t retired_count = 0;
+
+        for (auto& rec : res.records) {
+            if (rec.sequence_number <= max_seq) {
+                ++retired_count;
+            } else {
+                surviving.push_back(std::move(rec));
+            }
+        }
+
+        if (retired_count == 0) return 0;
+
+        // Close current file before replacing
+        std::fclose(fp_);
+        fp_ = nullptr;
+
+        std::string tmp_path = path_ + ".compact.tmp";
+        {
+            FILE* tmp_fp = std::fopen(tmp_path.c_str(), "wb");
+            if (!tmp_fp) {
+                // Reopen original file on error
+                fp_ = std::fopen(path_.c_str(), "a+b");
+                throw std::runtime_error("EventLog: cannot create compaction temp file: " + tmp_path);
+            }
+
+            // Write File Header
+            std::vector<uint8_t> header;
+            header.reserve(FILE_HEADER_SIZE);
+            codec::write_u32_le(header, FILE_MAGIC);
+            codec::write_u16_le(header, FILE_FORMAT_VERSION);
+            codec::write_u16_le(header, 0);
+            uint32_t header_crc = crc32c(header.data(), header.size());
+            codec::write_u32_le(header, header_crc);
+
+            std::fwrite(header.data(), 1, header.size(), tmp_fp);
+
+            // Write surviving records
+            for (const auto& rec : surviving) {
+                std::vector<uint8_t> frame;
+                frame.reserve(RECORD_OVERHEAD + rec.payload.size());
+                codec::write_u16_le(frame, RECORD_MAGIC);
+                codec::write_u8(frame, RECORD_FORMAT_VERSION);
+                codec::write_u8(frame, rec.msg_type);
+                codec::write_u32_le(frame, static_cast<uint32_t>(rec.payload.size()));
+                codec::write_u64_le(frame, rec.sequence_number);
+                if (!rec.payload.empty()) {
+                    frame.insert(frame.end(), rec.payload.begin(), rec.payload.end());
+                }
+                uint32_t chk = crc32c(frame.data(), frame.size());
+                codec::write_u32_le(frame, chk);
+                std::fwrite(frame.data(), 1, frame.size(), tmp_fp);
+            }
+
+            std::fflush(tmp_fp);
+#if defined(_WIN32)
+            int fd = _fileno(tmp_fp);
+            if (fd >= 0) _commit(fd);
+#else
+            int fd = fileno(tmp_fp);
+            if (fd >= 0) fsync(fd);
+#endif
+            std::fclose(tmp_fp);
+        }
+
+        // Atomically replace original file
+        std::filesystem::rename(tmp_path, path_);
+
+        // Reopen log file in append mode
+        fp_ = std::fopen(path_.c_str(), "a+b");
+        if (!fp_) {
+            throw std::runtime_error("EventLog: cannot reopen compacted file: " + path_);
+        }
+
+        return retired_count;
+    }
+
     // ── Static Reader Methods ────────────────────────────────────────────────
 
     // Read all commands from log file (stops at first invalid or incomplete record)
@@ -759,6 +848,7 @@ public:
 
     const std::string& path() const { return path_; }
     uint64_t next_seq() const { return next_seq_; }
+    uint64_t last_appended_seq() const { return next_seq_ > 1 ? next_seq_ - 1 : 0; }
     DurabilityPolicy policy() const { return policy_; }
 
 private:

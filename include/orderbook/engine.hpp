@@ -3,6 +3,7 @@
 #include "orderbook/book.hpp"
 #include "orderbook/event_log.hpp"
 #include "orderbook/events.hpp"
+#include "orderbook/snapshot.hpp"
 #include "orderbook/types.hpp"
 
 #include <chrono>
@@ -47,10 +48,16 @@ struct ModifyResult {
 class Engine {
 public:
     explicit Engine(const std::string& log_path,
-                    DurabilityPolicy policy = DurabilityPolicy::Buffered)
+                    DurabilityPolicy policy = DurabilityPolicy::Buffered,
+                    const std::string& snapshot_dir = "",
+                    size_t snapshot_cadence = 0,
+                    bool auto_compact = false)
         : log_(log_path, policy)
+        , snapshot_dir_(snapshot_dir)
+        , snapshot_cadence_(snapshot_cadence)
+        , auto_compact_(auto_compact)
     {
-        recover_from_log();
+        recover_from_snapshot_and_log();
     }
 
     // ── add (with event sink) ────────────────────────────────────────────────
@@ -167,6 +174,7 @@ public:
             }
         }
 
+        check_cadence_snapshot();
         return OrderResult{true, RejectReason::None, std::move(fills)};
     }
 
@@ -213,6 +221,7 @@ public:
         ev.cancelled.remaining_qty = remaining;
         sink(ev);
 
+        check_cadence_snapshot();
         return CancelResult{true, RejectReason::None};
     }
 
@@ -333,6 +342,7 @@ public:
             }
         }
 
+        check_cadence_snapshot();
         return ModifyResult{true, RejectReason::None, std::move(fills)};
     }
 
@@ -391,6 +401,38 @@ public:
     uint64_t state_hash()         const { return book_.state_hash(); }
     uint64_t next_seq()           const { return next_seq_; }
     OrderId  next_order_id()      const { return next_order_id_; }
+    uint64_t last_snapshot_seq()  const { return last_snapshot_wal_seq_; }
+    const std::string& snapshot_dir() const { return snapshot_dir_; }
+
+    // Take an atomic snapshot of current book state
+    std::string take_snapshot(const std::string& custom_path = "", bool compact_wal = false) {
+        log_.flush();
+
+        std::string dir = snapshot_dir_.empty() ? (log_.path() + ".snapshots") : snapshot_dir_;
+        std::filesystem::create_directories(dir);
+
+        uint64_t last_wal_seq = log_.last_appended_seq();
+        uint64_t last_event_seq = next_seq_ > 1 ? (next_seq_ - 1) : 0;
+        std::string target_path = custom_path;
+        if (target_path.empty()) {
+            target_path = dir + "/snapshot_" + std::to_string(last_wal_seq) + ".bin";
+        }
+
+        SnapshotManager::write_snapshot(target_path, book_, last_wal_seq, last_event_seq, next_order_id_);
+        last_snapshot_wal_seq_ = last_wal_seq;
+
+        if (compact_wal) {
+            log_.compact_up_to(last_wal_seq);
+        }
+
+        SnapshotManager::prune_snapshots(dir, "snapshot_", 3);
+        return target_path;
+    }
+
+    void set_snapshot_cadence(size_t cadence, bool auto_compact = false) {
+        snapshot_cadence_ = cadence;
+        auto_compact_ = auto_compact;
+    }
 
     // Replay a log file into a fresh OrderBook.
     // Returns the reconstructed book and the fill history.
@@ -462,7 +504,51 @@ private:
         return h;
     }
 
-    void recover_from_log() {
+    void check_cadence_snapshot() {
+        if (snapshot_cadence_ > 0) {
+            ++ops_since_snapshot_;
+            if (ops_since_snapshot_ >= snapshot_cadence_) {
+                take_snapshot("", auto_compact_);
+                ops_since_snapshot_ = 0;
+            }
+        }
+    }
+
+    void rebuild_client_mappings_from_book() {
+        client_to_order_id_.clear();
+        order_to_client_key_.clear();
+
+        auto index_levels = [&](const auto& levels) {
+            for (const auto& [price, queue] : levels) {
+                for (const auto& o : queue) {
+                    if (o.user_id != INVALID_USER_ID && o.client_order_id != INVALID_CLIENT_ORDER_ID) {
+                        UserClientKey key{o.user_id, o.client_order_id};
+                        client_to_order_id_[key] = o.id;
+                        order_to_client_key_[o.id] = key;
+                    }
+                }
+            }
+        };
+
+        index_levels(book_.bids());
+        index_levels(book_.asks());
+    }
+
+    void recover_from_snapshot_and_log() {
+        std::string dir = snapshot_dir_.empty() ? (log_.path() + ".snapshots") : snapshot_dir_;
+        auto newest_snap = SnapshotManager::find_newest_snapshot(dir);
+
+        if (newest_snap.has_value()) {
+            auto snap_data = SnapshotManager::read_snapshot(*newest_snap);
+            if (snap_data.has_value()) {
+                book_ = std::move(snap_data->book);
+                next_order_id_ = snap_data->meta.next_order_id;
+                next_seq_ = snap_data->meta.last_event_seq + 1;
+                last_snapshot_wal_seq_ = snap_data->meta.last_wal_seq;
+                rebuild_client_mappings_from_book();
+            }
+        }
+
         auto res = BinaryLogReader::read(log_.path());
         if (res.records.empty()) {
             return;
@@ -472,11 +558,17 @@ private:
         for (const auto& rec : res.records) {
             if (rec.is_event()) {
                 has_events_in_log = true;
-                next_seq_ = std::max(next_seq_, rec.sequence_number + 1);
+                if (rec.sequence_number > last_snapshot_wal_seq_) {
+                    next_seq_ = std::max(next_seq_, rec.sequence_number + 1);
+                }
             }
         }
 
         for (const auto& rec : res.records) {
+            if (rec.sequence_number <= last_snapshot_wal_seq_) {
+                continue; // Skip records already captured in the snapshot
+            }
+
             if (rec.is_command()) {
                 Command cmd = rec.as_command();
                 if (cmd.type == CommandType::AddOrder) {
@@ -564,6 +656,11 @@ private:
     OrderBook book_;
     OrderId   next_order_id_{1};
     uint64_t  next_seq_{1};  // gapless event sequence number; first event = 1
+    std::string snapshot_dir_{};
+    size_t      snapshot_cadence_{0};
+    size_t      ops_since_snapshot_{0};
+    bool        auto_compact_{false};
+    uint64_t    last_snapshot_wal_seq_{0};
 
     // Epoch for the logical clock — set at engine construction
     std::chrono::steady_clock::time_point epoch_{std::chrono::steady_clock::now()};
