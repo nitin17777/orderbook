@@ -74,8 +74,20 @@ struct GatewayState {
     MarketDataFeed feed;
 
     explicit GatewayState(const std::string& log_path)
-        : engine(log_path)
-    {}
+        : engine(log_path, DurabilityPolicy::FlushOnWrite)
+    {
+        // Reseed market data feed from recovered engine book
+        for (const auto& [price, queue] : engine.book().bids()) {
+            for (const auto& o : queue) {
+                feed.publisher().notify_rested(o.id, o.side, o.price, o.open_quantity());
+            }
+        }
+        for (const auto& [price, queue] : engine.book().asks()) {
+            for (const auto& o : queue) {
+                feed.publisher().notify_rested(o.id, o.side, o.price, o.open_quantity());
+            }
+        }
+    }
 };
 
 // ── Staged broadcast buffers (filled per engine call, then broadcast) ──────────

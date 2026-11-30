@@ -59,6 +59,9 @@ public:
     const std::map<Price, Quantity>& bid_quantities() const { return bid_qty_; }
     const std::map<Price, Quantity>& ask_quantities() const { return ask_qty_; }
 
+    // Deterministic state hash over all resting orders in canonical price-time order
+    uint64_t state_hash() const;
+
 private:
     BidLevels bids_;
     AskLevels asks_;

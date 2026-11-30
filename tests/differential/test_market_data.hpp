@@ -222,6 +222,7 @@ inline L2ReconstructResult run_l2_reconstruction_check(
         const std::string& tmp_log = "tmp_l2_test.log") {
 
     // Engine + Publisher
+    std::filesystem::remove(tmp_log);
     Engine engine(tmp_log);
     L2Publisher pub;
 

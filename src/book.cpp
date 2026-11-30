@@ -265,4 +265,59 @@ std::vector<Fill> OrderBook::modify(OrderId id, Price new_price, Quantity new_qt
         return do_modify(asks_);
 }
 
+uint64_t OrderBook::state_hash() const {
+    // 64-bit FNV-1a hash
+    uint64_t hash = 14695981039346656037ULL;
+    auto mix = [&](uint64_t val) {
+        hash ^= val;
+        hash *= 1099511628211ULL;
+    };
+
+    // 1. Hash Bids: price descending, queue FIFO
+    mix(0xB1D5B1D5ULL);
+    mix(bids_.size());
+    for (const auto& [price, queue] : bids_) {
+        mix(static_cast<uint64_t>(price));
+        mix(queue.size());
+        for (const auto& order : queue) {
+            mix(order.id);
+            mix(order.user_id);
+            mix(order.client_order_id);
+            mix(static_cast<uint64_t>(order.price));
+            mix(order.quantity);
+            mix(order.filled);
+            mix(order.open_quantity());
+            mix(order.timestamp);
+            mix(static_cast<uint8_t>(order.side));
+            mix(static_cast<uint8_t>(order.type));
+            mix(static_cast<uint8_t>(order.status));
+            mix(static_cast<uint8_t>(order.tif));
+        }
+    }
+
+    // 2. Hash Asks: price ascending, queue FIFO
+    mix(0xA5C5A5C5ULL);
+    mix(asks_.size());
+    for (const auto& [price, queue] : asks_) {
+        mix(static_cast<uint64_t>(price));
+        mix(queue.size());
+        for (const auto& order : queue) {
+            mix(order.id);
+            mix(order.user_id);
+            mix(order.client_order_id);
+            mix(static_cast<uint64_t>(order.price));
+            mix(order.quantity);
+            mix(order.filled);
+            mix(order.open_quantity());
+            mix(order.timestamp);
+            mix(static_cast<uint8_t>(order.side));
+            mix(static_cast<uint8_t>(order.type));
+            mix(static_cast<uint8_t>(order.status));
+            mix(static_cast<uint8_t>(order.tif));
+        }
+    }
+
+    return hash;
+}
+
 } // namespace orderbook

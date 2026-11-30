@@ -49,7 +49,9 @@ public:
     explicit Engine(const std::string& log_path,
                     DurabilityPolicy policy = DurabilityPolicy::Buffered)
         : log_(log_path, policy)
-    {}
+    {
+        recover_from_log();
+    }
 
     // ── add (with event sink) ────────────────────────────────────────────────
     //
@@ -384,8 +386,11 @@ public:
     EventLog&       log()       { return log_; }
     const EventLog& log() const { return log_; }
 
-    const OrderBook& book()     const { return book_; }
+    const OrderBook& book()       const { return book_; }
     const std::string& log_path() const { return log_.path(); }
+    uint64_t state_hash()         const { return book_.state_hash(); }
+    uint64_t next_seq()           const { return next_seq_; }
+    OrderId  next_order_id()      const { return next_order_id_; }
 
     // Replay a log file into a fresh OrderBook.
     // Returns the reconstructed book and the fill history.
@@ -455,6 +460,104 @@ private:
         h.engine_time = ts;
         h.tag         = tag;
         return h;
+    }
+
+    void recover_from_log() {
+        auto res = BinaryLogReader::read(log_.path());
+        if (res.records.empty()) {
+            return;
+        }
+
+        bool has_events_in_log = false;
+        for (const auto& rec : res.records) {
+            if (rec.is_event()) {
+                has_events_in_log = true;
+                next_seq_ = std::max(next_seq_, rec.sequence_number + 1);
+            }
+        }
+
+        for (const auto& rec : res.records) {
+            if (rec.is_command()) {
+                Command cmd = rec.as_command();
+                if (cmd.type == CommandType::AddOrder) {
+                    if (cmd.order.id != INVALID_ORDER_ID) {
+                        next_order_id_ = std::max(next_order_id_, cmd.order.id + 1);
+                    }
+
+                    if (!has_events_in_log) {
+                        ++next_seq_; // EventTag::OrderAccepted
+                    }
+
+                    auto fills = book_.add(cmd.order);
+
+                    Quantity total_filled = 0;
+                    for (const auto& f : fills) {
+                        total_filled += f.quantity;
+                        if (!has_events_in_log) {
+                            ++next_seq_; // EventTag::Fill
+                        }
+                        if (book_.find(f.maker_id) == nullptr) {
+                            cleanup_client_mapping(f.maker_id);
+                        }
+                    }
+
+                    bool is_ioc_or_fok = (cmd.order.tif == TimeInForce::IOC || cmd.order.tif == TimeInForce::FOK);
+                    bool is_market = (cmd.order.type == OrderType::Market);
+
+                    if (is_ioc_or_fok || is_market) {
+                        Quantity remaining = cmd.order.quantity - total_filled;
+                        if (remaining > 0 && !has_events_in_log) {
+                            ++next_seq_; // EventTag::OrderCancelled
+                        }
+                    } else {
+                        if (book_.find(cmd.order.id) != nullptr) {
+                            if (cmd.order.user_id != INVALID_USER_ID &&
+                                cmd.order.client_order_id != INVALID_CLIENT_ORDER_ID) {
+                                UserClientKey key{cmd.order.user_id, cmd.order.client_order_id};
+                                client_to_order_id_[key] = cmd.order.id;
+                                order_to_client_key_[cmd.order.id] = key;
+                            }
+                        } else {
+                            cleanup_client_mapping(cmd.order.id);
+                            Quantity remaining = cmd.order.quantity - total_filled;
+                            if (remaining > 0 && !has_events_in_log) {
+                                ++next_seq_; // EventTag::OrderCancelled
+                            }
+                        }
+                    }
+                } else if (cmd.type == CommandType::CancelOrder) {
+                    if (!has_events_in_log) {
+                        ++next_seq_; // EventTag::OrderCancelled
+                    }
+                    book_.cancel(cmd.cancel_id);
+                    cleanup_client_mapping(cmd.cancel_id);
+                } else if (cmd.type == CommandType::ModifyOrder) {
+                    if (!has_events_in_log) {
+                        ++next_seq_; // EventTag::OrderModified
+                    }
+                    auto fills = book_.modify(cmd.mod.id, cmd.mod.new_price, cmd.mod.new_quantity, cmd.mod.timestamp);
+
+                    Quantity total_filled = 0;
+                    for (const auto& f : fills) {
+                        total_filled += f.quantity;
+                        if (!has_events_in_log) {
+                            ++next_seq_; // EventTag::Fill
+                        }
+                        if (book_.find(f.maker_id) == nullptr) {
+                            cleanup_client_mapping(f.maker_id);
+                        }
+                    }
+
+                    if (book_.find(cmd.mod.id) == nullptr) {
+                        cleanup_client_mapping(cmd.mod.id);
+                        Quantity remaining = (cmd.mod.new_quantity > total_filled) ? (cmd.mod.new_quantity - total_filled) : 0;
+                        if (remaining > 0 && !has_events_in_log) {
+                            ++next_seq_; // EventTag::OrderCancelled
+                        }
+                    }
+                }
+            }
+        }
     }
 
     EventLog  log_;

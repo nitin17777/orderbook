@@ -333,6 +333,7 @@ TEST_CASE("L2 Reconstruction: randomized equivalence (snapshot+deltas == book sc
 // A snapshot taken at any point in time must have the same depth as the book.
 
 TEST_CASE("L2 Publisher: snapshot consistency after operations", "[l2][publisher][snapshot]") {
+    std::filesystem::remove("tmp_snapshot_test.log");
     Engine engine("tmp_snapshot_test.log");
     L2Publisher pub;
 
@@ -374,6 +375,7 @@ TEST_CASE("L2 Publisher: snapshot consistency after operations", "[l2][publisher
 // ── 5. Public Trade Feed (Task 3.2) ──────────────────────────────────────────
 
 TEST_CASE("Public Trade Feed: single match emits exact public trade", "[trade][feed]") {
+    std::filesystem::remove("tmp_trade_test.log");
     Engine engine("tmp_trade_test.log");
     L2Publisher pub;
 
@@ -411,6 +413,7 @@ TEST_CASE("Public Trade Feed: single match emits exact public trade", "[trade][f
 }
 
 TEST_CASE("Public Trade Feed: aggressor side correctly identifies taker", "[trade][feed]") {
+    std::filesystem::remove("tmp_aggressor_test.log");
     Engine engine("tmp_aggressor_test.log");
     L2Publisher pub;
 
@@ -446,6 +449,7 @@ TEST_CASE("Public Trade Feed: aggressor side correctly identifies taker", "[trad
 }
 
 TEST_CASE("Public Trade Feed: multi-maker sweep emits ordered public trades", "[trade][feed]") {
+    std::filesystem::remove("tmp_sweep_trade_test.log");
     Engine engine("tmp_sweep_trade_test.log");
     L2Publisher pub;
 
@@ -525,6 +529,7 @@ TEST_CASE("BBO: empty book has nullopt BBO", "[bbo]") {
 }
 
 TEST_CASE("BBO: single-sided and two-sided book metrics", "[bbo]") {
+    std::filesystem::remove("tmp_bbo_test.log");
     Engine engine("tmp_bbo_test.log");
     L2Publisher pub;
 
@@ -604,6 +609,7 @@ TEST_CASE("BBO: single-sided and two-sided book metrics", "[bbo]") {
 // ── 7. MarketDataFeed Pipeline ────────────────────────────────────────────────
 
 TEST_CASE("MarketDataFeed: dispatches trades, BBO updates, and L2 deltas", "[market_data][feed]") {
+    std::filesystem::remove("tmp_feed_test.log");
     Engine engine("tmp_feed_test.log");
     MarketDataFeed feed;
 
@@ -666,6 +672,7 @@ TEST_CASE("MarketDataFeed: randomized equivalence for BBO and trades", "[bbo][tr
         CommandGenerator gen(seed * 4321, 95, 105);
         auto sequence = gen.generate(OPS_PER_SEED);
 
+        std::filesystem::remove("tmp_bbo_fuzz.log");
         Engine engine("tmp_bbo_fuzz.log");
         L2Publisher pub;
         size_t expected_total_fills = 0;
