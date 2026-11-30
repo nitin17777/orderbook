@@ -70,7 +70,7 @@ public:
     // Sequence numbers across all engine operations are gapless and monotonic.
     template<EventSink Sink>
     OrderResult add(Order order, Sink& sink) {
-        const Timestamp now = engine_clock();
+        const Timestamp now = (order.timestamp != 0) ? order.timestamp : engine_clock();
 
         // 1. Validation phase (zero book mutation / zero log writes on rejection)
         auto reject = [&](RejectReason reason) -> OrderResult {
@@ -189,8 +189,8 @@ public:
     // Cancel a resting order by internal OrderId.  Validates existence and
     // ownership, then emits either CancelRejected or OrderCancelled.
     template<EventSink Sink>
-    CancelResult cancel(OrderId id, UserId user_id, Sink& sink) {
-        const Timestamp now = engine_clock();
+    CancelResult cancel(OrderId id, UserId user_id, Timestamp ts, Sink& sink) {
+        const Timestamp now = (ts != 0) ? ts : engine_clock();
         const Order* existing = book_.find(id);
 
         auto reject = [&](RejectReason reason) -> CancelResult {
@@ -225,10 +225,15 @@ public:
         return CancelResult{true, RejectReason::None};
     }
 
+    template<EventSink Sink>
+    CancelResult cancel(OrderId id, UserId user_id, Sink& sink) {
+        return cancel(id, user_id, 0, sink);
+    }
+
     // Convenience overload — original signature, no event stream.
-    CancelResult cancel(OrderId id, UserId user_id = INVALID_USER_ID) {
+    CancelResult cancel(OrderId id, UserId user_id = INVALID_USER_ID, Timestamp ts = 0) {
         NullSink s;
-        return cancel(id, user_id, s);
+        return cancel(id, user_id, ts, s);
     }
 
     // Cancel an order by user_id and client_order_id (with optional sink)
@@ -267,8 +272,8 @@ public:
 
     // ── modify (with event sink) ─────────────────────────────────────────────
     template<EventSink Sink>
-    ModifyResult modify(OrderId id, Price new_price, Quantity new_qty, UserId user_id, Sink& sink) {
-        const Timestamp now = engine_clock();
+    ModifyResult modify(OrderId id, Price new_price, Quantity new_qty, UserId user_id, Timestamp ts, Sink& sink) {
+        const Timestamp now = (ts != 0) ? ts : engine_clock();
         const Order* existing = book_.find(id);
 
         auto reject = [&](RejectReason reason) -> ModifyResult {
@@ -346,9 +351,14 @@ public:
         return ModifyResult{true, RejectReason::None, std::move(fills)};
     }
 
-    ModifyResult modify(OrderId id, Price new_price, Quantity new_qty, UserId user_id = INVALID_USER_ID) {
+    template<EventSink Sink>
+    ModifyResult modify(OrderId id, Price new_price, Quantity new_qty, UserId user_id, Sink& sink) {
+        return modify(id, new_price, new_qty, user_id, 0, sink);
+    }
+
+    ModifyResult modify(OrderId id, Price new_price, Quantity new_qty, UserId user_id = INVALID_USER_ID, Timestamp ts = 0) {
         NullSink s;
-        return modify(id, new_price, new_qty, user_id, s);
+        return modify(id, new_price, new_qty, user_id, ts, s);
     }
 
     template<EventSink Sink>

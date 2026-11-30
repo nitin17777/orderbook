@@ -1,6 +1,7 @@
 #include <benchmark/benchmark.h>
 #include "orderbook/book.hpp"
 #include "orderbook/fast_book.hpp"
+#include "orderbook/market_simulator.hpp"
 
 using namespace orderbook;
 
@@ -181,5 +182,72 @@ static void BM_MixedWorkload_Fast(benchmark::State& state) {
     state.SetItemsProcessed(state.iterations() * n * 2);
 }
 BENCHMARK(BM_MixedWorkload_Fast)->Arg(100)->Arg(500);
+
+// ── Realistic Market Simulation Workloads (Task 7.1) ─────────────────────────
+
+static WorkloadProfile get_profile_by_index(int idx) {
+    switch (idx) {
+        case 1: return WorkloadProfile::market_maker_heavy();
+        case 2: return WorkloadProfile::aggressive_taker();
+        case 3: return WorkloadProfile::burst_stress();
+        case 4: return WorkloadProfile::deep_book();
+        default: return WorkloadProfile::balanced();
+    }
+}
+
+static void BM_SimulatedProfile_Naive(benchmark::State& state) {
+    const int profile_idx = state.range(0);
+    const size_t n = 1000;
+    auto prof = get_profile_by_index(profile_idx);
+    MarketSimulator sim(42, prof);
+    auto cmds = sim.generate(n);
+
+    for (auto _ : state) {
+        state.PauseTiming();
+        OrderBook book;
+        state.ResumeTiming();
+
+        for (const auto& cmd : cmds) {
+            if (cmd.kind == SimCommandKind::LimitOrder || cmd.kind == SimCommandKind::MarketOrder) {
+                book.add(cmd.to_order());
+            } else if (cmd.kind == SimCommandKind::CancelOrder) {
+                book.cancel(cmd.id);
+            } else if (cmd.kind == SimCommandKind::ModifyOrder) {
+                book.modify(cmd.id, cmd.price, cmd.quantity, cmd.timestamp);
+            }
+        }
+        benchmark::DoNotOptimize(book);
+    }
+    state.SetItemsProcessed(state.iterations() * n);
+}
+BENCHMARK(BM_SimulatedProfile_Naive)->DenseRange(0, 4, 1);
+
+static void BM_SimulatedProfile_Fast(benchmark::State& state) {
+    const int profile_idx = state.range(0);
+    const size_t n = 1000;
+    auto prof = get_profile_by_index(profile_idx);
+    MarketSimulator sim(42, prof);
+    auto cmds = sim.generate(n);
+
+    FastOrderBook book;
+    for (auto _ : state) {
+        state.PauseTiming();
+        book.reset();
+        state.ResumeTiming();
+
+        for (const auto& cmd : cmds) {
+            if (cmd.kind == SimCommandKind::LimitOrder || cmd.kind == SimCommandKind::MarketOrder) {
+                book.add(cmd.to_order());
+            } else if (cmd.kind == SimCommandKind::CancelOrder) {
+                book.cancel(cmd.id);
+            } else if (cmd.kind == SimCommandKind::ModifyOrder) {
+                book.modify(cmd.id, cmd.price, cmd.quantity, cmd.timestamp);
+            }
+        }
+        benchmark::DoNotOptimize(book);
+    }
+    state.SetItemsProcessed(state.iterations() * n);
+}
+BENCHMARK(BM_SimulatedProfile_Fast)->DenseRange(0, 4, 1);
 
 BENCHMARK_MAIN();

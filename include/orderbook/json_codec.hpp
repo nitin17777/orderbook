@@ -224,8 +224,19 @@ inline InboundMessage decode(std::string_view text) {
             else
                 return ParseError{req_id, "MALFORMED_JSON", "modify_order requires order_id or client_order_id"};
 
-            req.new_price    = p.at("new_price").get<Price>();
-            req.new_quantity = p.at("new_quantity").get<Quantity>();
+            if (p.contains("new_price"))
+                req.new_price = p["new_price"].get<Price>();
+            else if (p.contains("price"))
+                req.new_price = p["price"].get<Price>();
+            else
+                return ParseError{req_id, "MALFORMED_JSON", "modify_order requires new_price or price"};
+
+            if (p.contains("new_quantity"))
+                req.new_quantity = p["new_quantity"].get<Quantity>();
+            else if (p.contains("quantity"))
+                req.new_quantity = p["quantity"].get<Quantity>();
+            else
+                return ParseError{req_id, "MALFORMED_JSON", "modify_order requires new_quantity or quantity"};
             return req;
         }
 
