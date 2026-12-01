@@ -243,6 +243,24 @@ All future optimizations (Phase 8+) must be recorded in the following format:
 
 - **Explanation:** Each command emits an average of `3.72` outbound JSON messages (`order_accepted`, `execution`, `trade`, `bbo`, `depth_update`). Constructing a `nlohmann::json` DOM tree caused ~20–40 heap allocations per message (~100+ allocations/op), dominating 64–68% of the entire in-process pipeline. Direct `std::to_chars` serialization into a single pre-reserved string cut outbound encoding by **13.5x–15.3x** and accelerated the full in-process pipeline by **3.09x–4.09x**. Under Amdahl's Law, the new dominant in-process cost is inbound `nlohmann::json::parse` (`42%–55%`), followed by `WAL` `FlushOnWrite` (`~2.3 us` over `Buffered`).
 
+### [2026-12-01] Task 12.1 — Pool & Arena Allocation; Allocation-Free Hot Path
+- **Hypothesis:** Global `operator new`/`delete` instrumentation will show node-based `std::unordered_map` allocations in `FastOrderBook`, per-fill `std::vector<Fill>` returns, and per-append `std::vector<uint8_t>` buffers in `EventLog` causing hundreds of thousands of heap allocations and p99 latency variance.
+- **Baseline (`orderbook_alloc_prof.exe`, `Balanced`, `n=100,000` steady-state ops after 10k warmup, `--pin-core 0`):**
+  - `FastOrderBook`: **`70,314` allocs** (`0.70/op`, `3.01 MB`), `p50=100 ns`, `p99=1,000 ns`, `p99.9=4,500 ns`
+  - `OrderBook`: `94,784` allocs (`0.95/op`, `9.35 MB`), `p50=200 ns`, `p99=1,500 ns`, `p99.9=5,900 ns`
+  - `Engine(Buffered)`: **`786,141` allocs** (`7.86/op`, `26.98 MB`), `p50=1,900 ns`, `p99=5,500 ns`
+- **Change:**
+  1. Replaced `std::unordered_map<OrderId, OrderHandle>` in `OrderPool` ([fast_book.hpp](file:///e:/orderbook/include/orderbook/fast_book.hpp)) with a pre-sized open-addressed `FlatIdMap` (65,536-slot initial capacity, linear probing, SplitMix64 hash, explicit 70% rehash policy).
+  2. Added allocation-free `FastOrderBook::add_into()` and `modify_into()` writing into a caller-owned reusable `std::vector<Fill>&` scratch buffer.
+  3. Replaced per-append `std::vector<uint8_t> payload` and `frame` heap allocations in `EventLog` ([event_log.hpp](file:///e:/orderbook/include/orderbook/event_log.hpp)) with pre-reserved reusable `scratch_payload_` and `scratch_frame_` buffers.
+- **Result (`orderbook_alloc_prof.exe`, identical protocol):**
+  - `FastBook(0-alloc)` (`add_into`/`modify_into`): **`0` allocs (`0.00/op`, `0 B`, `0` frees)** across 100,000 ops, `p50=100 ns`, **`p99=600 ns`** (`-40%` vs `1,000 ns`)
+  - `FastOrderBook` (by-value `std::vector<Fill>`): **`26,691` allocs** (`0.27/op`, `-62%` from `FlatIdMap`)
+  - `Engine(Buffered)`: **`175,192` allocs** (`1.75/op`, **`-77.7%`**, `12.50 MB`), `p50=1,300 ns` (`-31.6%` vs `1,900 ns`)
+  - Correctness: All 154 Catch2 tests (35,905 assertions) and 50-seed x 5,000-op differential fuzzing (250,000 ops) pass.
+- **Explanation:** Preallocated pools (`OrderPool` + `FlatIdMap`) combined with a reusable `Fill` scratch buffer completely eliminate dynamic memory allocation on the `FastOrderBook` steady-state hot path, tightening `p99` from `1,000 ns` to `600 ns`. Reusing `EventLog` framing buffers eliminated ~611,000 WAL allocations per 100k `Engine` ops.
+
+
 
 
 

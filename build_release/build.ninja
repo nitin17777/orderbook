@@ -322,6 +322,40 @@ build orderbook_latency.exe: CXX_EXECUTABLE_LINKER__orderbook_latency_Release CM
   TARGET_PDB = orderbook_latency.exe.dbg
 
 # =============================================================================
+# Object build statements for EXECUTABLE target orderbook_alloc_prof
+
+
+#############################################
+# Order-only phony target for orderbook_alloc_prof
+
+build cmake_object_order_depends_target_orderbook_alloc_prof: phony || cmake_object_order_depends_target_orderbook_lib
+
+build CMakeFiles/orderbook_alloc_prof.dir/benchmarks/alloc_prof.cpp.obj: CXX_COMPILER__orderbook_alloc_prof_unscanned_Release E$:/orderbook/benchmarks/alloc_prof.cpp || cmake_object_order_depends_target_orderbook_alloc_prof
+  DEP_FILE = CMakeFiles\orderbook_alloc_prof.dir\benchmarks\alloc_prof.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
+  INCLUDES = -IE:/orderbook/include
+  OBJECT_DIR = CMakeFiles\orderbook_alloc_prof.dir
+  OBJECT_FILE_DIR = CMakeFiles\orderbook_alloc_prof.dir\benchmarks
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target orderbook_alloc_prof
+
+
+#############################################
+# Link the executable orderbook_alloc_prof.exe
+
+build orderbook_alloc_prof.exe: CXX_EXECUTABLE_LINKER__orderbook_alloc_prof_Release CMakeFiles/orderbook_alloc_prof.dir/benchmarks/alloc_prof.cpp.obj | liborderbook_lib.a || liborderbook_lib.a
+  FLAGS = -O3 -DNDEBUG
+  LINK_LIBRARIES = liborderbook_lib.a  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
+  OBJECT_DIR = CMakeFiles\orderbook_alloc_prof.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  TARGET_FILE = orderbook_alloc_prof.exe
+  TARGET_IMPLIB = liborderbook_alloc_prof.dll.a
+  TARGET_PDB = orderbook_alloc_prof.exe.dbg
+
+# =============================================================================
 # Object build statements for EXECUTABLE target orderbook_cli
 
 
@@ -1804,6 +1838,8 @@ build libbenchmark.a: phony _deps/benchmark-build/src/libbenchmark.a
 
 build libbenchmark_main.a: phony _deps/benchmark-build/src/libbenchmark_main.a
 
+build orderbook_alloc_prof: phony orderbook_alloc_prof.exe
+
 build orderbook_bench: phony orderbook_bench.exe
 
 build orderbook_cli: phony orderbook_cli.exe
@@ -1828,7 +1864,7 @@ build orderbook_tests: phony orderbook_tests.exe
 #############################################
 # Folder: E:/orderbook/build_release
 
-build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_cli.exe orderbook_gateway.exe orderbook_pipeline_prof.exe _deps/catch2-build/all _deps/benchmark-build/all
+build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_alloc_prof.exe orderbook_cli.exe orderbook_gateway.exe orderbook_pipeline_prof.exe _deps/catch2-build/all _deps/benchmark-build/all
 
 # =============================================================================
 

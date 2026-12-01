@@ -1,5 +1,5 @@
 # ninja log v7
-31	691	8178241049172383	build.ninja	dbb5e85512b4af1
+34	749	8178249762685972	build.ninja	dbb5e85512b4af1
 70	624	8178097681206673	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/generators/catch_generator_exception.cpp.obj	7e3e3a2c2a1b9b6c
 130	3437	8178097681802102	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_event_listener.cpp.obj	78ac4d6e023d70b9
 38	3477	8178097680871562	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/catch_chronometer.cpp.obj	b2cbc37688cebb77
@@ -148,7 +148,7 @@
 258	26726	8178198124674615	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
 26726	27250	8178198389361538	orderbook_latency.exe	4a9548097991697d
 371	17918	8178234519077926	CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj	de2d419e284b57fe
-17918	18315	8178234694556813	orderbook_tests.exe	72c57e82558446e9
+7123	7496	8178241120870829	orderbook_tests.exe	fd6a396650245a2c
 243	6773	8178198124523479	CMakeFiles/orderbook_fuzz.dir/tests/differential/test_snapshot.cpp.obj	6be5cf08154b3a96
 230	18620	8178198124393426	CMakeFiles/orderbook_fuzz.dir/tests/differential/fuzz_main.cpp.obj	e19e50cdc6ed8a07
 18620	19687	8178198308294374	orderbook_fuzz.exe	cf7f730a65239427
@@ -158,6 +158,28 @@
 16075	16384	8178203599254683	orderbook_pipeline_prof.exe	f607486236698118
 149	11787	8178234516862004	CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj	e196e623906a1649
 157	10529	8178234516941984	CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj	1bfbde549785611d
-34	749	8178241049172383	build.ninja	dbb5e85512b4af1
 46	7123	8178241050092522	CMakeFiles/orderbook_tests.dir/tests/test_history_store.cpp.obj	f39ab9e6fb696ddf
-7123	7496	8178241120870829	orderbook_tests.exe	fd6a396650245a2c
+37	1053	8178249762685972	build.ninja	dbb5e85512b4af1
+43	8316	8178249763565277	CMakeFiles/orderbook_alloc_prof.dir/benchmarks/alloc_prof.cpp.obj	fdf87c3e2239ce2f
+8316	8598	8178249846297831	orderbook_alloc_prof.exe	ee0ed18e0284e42b
+160	10451	8178252149708380	CMakeFiles/orderbook_lib.dir/src/fast_book.cpp.obj	332df763098952a2
+769	13910	8178252155805424	CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj	a16213471a40a84b
+198	18580	8178252150098223	CMakeFiles/orderbook_lib.dir/src/engine.cpp.obj	a5f0051c6224924b
+13910	27724	8178252287207201	CMakeFiles/orderbook_fuzz.dir/tests/differential/test_snapshot.cpp.obj	6be5cf08154b3a96
+231	27783	8178252150415346	CMakeFiles/orderbook_tests.dir/tests/test_order.cpp.obj	12d2e6e6d1a758a5
+18580	28242	8178252333903904	liborderbook_lib.a	c73670eb49e895f5
+1021	33206	8178252158320890	CMakeFiles/orderbook_tests.dir/tests/differential/test_differential.cpp.obj	8b9bd8d26e04564
+10452	38307	8178252252628232	CMakeFiles/orderbook_fuzz.dir/tests/differential/fuzz_main.cpp.obj	e19e50cdc6ed8a07
+38308	39981	8178252531183781	orderbook_fuzz.exe	cf7f730a65239427
+636	40860	8178252154475789	CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj	1bfbde549785611d
+291	48744	8178252151020097	CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj	8f05793e0caf5ada
+502	50005	8178252153143594	CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj	e196e623906a1649
+356	50738	8178252151674447	CMakeFiles/orderbook_tests.dir/tests/test_snapshot_recovery.cpp.obj	fb08341cd0bc7e5c
+738	52292	8178252155490003	CMakeFiles/orderbook_tests.dir/tests/test_history_store.cpp.obj	f39ab9e6fb696ddf
+383	52355	8178252151936425	CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj	1d93ce73fb83a128
+262	53076	8178252150733986	CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj	49108b9e6960b9f5
+328	54520	8178252151397107	CMakeFiles/orderbook_tests.dir/tests/test_recovery.cpp.obj	159dd6ce663d4187
+1050	59807	8178252158622795	CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj	de2d419e284b57fe
+27725	59841	8178252425353152	CMakeFiles/orderbook_alloc_prof.dir/benchmarks/alloc_prof.cpp.obj	fdf87c3e2239ce2f
+59841	60285	8178252746517819	orderbook_alloc_prof.exe	ee0ed18e0284e42b
+59807	60418	8178252746178604	orderbook_tests.exe	fd6a396650245a2c

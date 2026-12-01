@@ -506,6 +506,8 @@ public:
         , policy_(policy)
         , buffer_capacity_(buffer_capacity)
     {
+        scratch_payload_.reserve(256);
+        scratch_frame_.reserve(256);
         init_file();
     }
 
@@ -542,7 +544,8 @@ public:
 
     // ── Append Command (for Engine state machine replication WAL) ────────────
     void append(const Command& cmd) {
-        std::vector<uint8_t> payload;
+        scratch_payload_.clear();
+        auto& payload = scratch_payload_;
         uint8_t msg_type = 0;
 
         if (cmd.type == CommandType::AddOrder) {
@@ -576,7 +579,8 @@ public:
 
     // ── Append Event (for downstream consumers and audit logging) ───────────
     void append(const Event& ev) {
-        std::vector<uint8_t> payload;
+        scratch_payload_.clear();
+        auto& payload = scratch_payload_;
         uint8_t msg_type = 0;
 
         switch (ev.header.tag) {
@@ -648,8 +652,11 @@ public:
             throw std::runtime_error("EventLog: payload size exceeds maximum limit");
 
         const size_t frame_size = RECORD_OVERHEAD + payload_len;
-        std::vector<uint8_t> frame;
-        frame.reserve(frame_size);
+        scratch_frame_.clear();
+        if (scratch_frame_.capacity() < frame_size) {
+            scratch_frame_.reserve(frame_size);
+        }
+        auto& frame = scratch_frame_;
 
         // 1. Record Header (16 bytes)
         codec::write_u16_le(frame, RECORD_MAGIC);
@@ -932,6 +939,8 @@ private:
     uint64_t             next_seq_{1};
     FILE*                fp_{nullptr};
     std::vector<uint8_t> buffer_;
+    std::vector<uint8_t> scratch_payload_;
+    std::vector<uint8_t> scratch_frame_;
 };
 
 static_assert(EventSink<EventLog>, "EventLog must satisfy EventSink concept");

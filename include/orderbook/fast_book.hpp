@@ -39,9 +39,124 @@ struct OrderSlot {
     bool     occupied{false};
 };
 
+// ── Preallocated Open-Addressed OrderId -> OrderHandle Map ──────────────────
+// Zero heap allocations in steady state; linear probing with tombstones.
+// Explicit capacity: pre-sized at construction, rehashes only if load > 70%.
+class FlatIdMap {
+public:
+    static constexpr OrderId EMPTY_KEY     = 0;
+    static constexpr OrderId TOMBSTONE_KEY = std::numeric_limits<OrderId>::max();
+
+    struct Entry {
+        OrderId     key{EMPTY_KEY};
+        OrderHandle val{};
+    };
+
+    explicit FlatIdMap(std::size_t initial_pow2 = 65536) {
+        std::size_t cap = 1024;
+        while (cap < initial_pow2) cap <<= 1;
+        table_.resize(cap);
+        mask_ = cap - 1;
+    }
+
+    void insert(OrderId key, OrderHandle val) {
+        assert(key != EMPTY_KEY && key != TOMBSTONE_KEY);
+        if ((size_ + tombstones_ + 1) * 10 >= table_.size() * 7) {
+            rehash(size_ * 2 >= table_.size() / 2 ? table_.size() * 2 : table_.size());
+        }
+        std::size_t idx = hash(key) & mask_;
+        std::size_t first_tomb = INVALID_SLOT;
+        while (true) {
+            OrderId k = table_[idx].key;
+            if (k == EMPTY_KEY) {
+                std::size_t target = (first_tomb != INVALID_SLOT) ? first_tomb : idx;
+                if (table_[target].key == TOMBSTONE_KEY) --tombstones_;
+                table_[target].key = key;
+                table_[target].val = val;
+                ++size_;
+                return;
+            }
+            if (k == key) {
+                table_[idx].val = val;
+                return;
+            }
+            if (k == TOMBSTONE_KEY && first_tomb == INVALID_SLOT) {
+                first_tomb = idx;
+            }
+            idx = (idx + 1) & mask_;
+        }
+    }
+
+    OrderHandle find(OrderId key) const noexcept {
+        if (key == EMPTY_KEY || key == TOMBSTONE_KEY) return OrderHandle{};
+        std::size_t idx = hash(key) & mask_;
+        while (true) {
+            OrderId k = table_[idx].key;
+            if (k == EMPTY_KEY) return OrderHandle{};
+            if (k == key) return table_[idx].val;
+            idx = (idx + 1) & mask_;
+        }
+    }
+
+    void erase(OrderId key) noexcept {
+        if (key == EMPTY_KEY || key == TOMBSTONE_KEY) return;
+        std::size_t idx = hash(key) & mask_;
+        while (true) {
+            OrderId k = table_[idx].key;
+            if (k == EMPTY_KEY) return;
+            if (k == key) {
+                table_[idx].key = TOMBSTONE_KEY;
+                --size_;
+                ++tombstones_;
+                return;
+            }
+            idx = (idx + 1) & mask_;
+        }
+    }
+
+    void clear() noexcept {
+        std::fill(table_.begin(), table_.end(), Entry{});
+        size_ = 0;
+        tombstones_ = 0;
+    }
+
+    std::size_t size() const noexcept { return size_; }
+
+private:
+    static std::size_t hash(OrderId k) noexcept {
+        // SplitMix64 finalizer for uniform distribution on sequential OrderIds
+        k ^= k >> 30;
+        k *= 0xbf58476d1ce4e5b9ULL;
+        k ^= k >> 27;
+        k *= 0x94d049bb133111ebULL;
+        k ^= k >> 31;
+        return static_cast<std::size_t>(k);
+    }
+
+    void rehash(std::size_t new_cap) {
+        std::vector<Entry> old = std::move(table_);
+        table_.assign(new_cap, Entry{});
+        mask_ = new_cap - 1;
+        size_ = 0;
+        tombstones_ = 0;
+        for (const auto& e : old) {
+            if (e.key != EMPTY_KEY && e.key != TOMBSTONE_KEY) {
+                insert(e.key, e.val);
+            }
+        }
+    }
+
+    std::vector<Entry> table_;
+    std::size_t mask_{0};
+    std::size_t size_{0};
+    std::size_t tombstones_{0};
+};
+
 class OrderPool {
 public:
-    explicit OrderPool(std::size_t initial_capacity = 16384) {
+    explicit OrderPool(std::size_t initial_capacity = 16384)
+        : id_to_handle_(std::max<std::size_t>(initial_capacity * 4, 65536))
+    {
         slots_.reserve(initial_capacity);
         free_list_.reserve(initial_capacity / 4);
     }
@@ -57,7 +172,7 @@ public:
             s.next     = INVALID_SLOT;
             s.occupied = true;
             OrderHandle h{idx, s.generation};
-            id_to_handle_[s.order.id] = h;
+            id_to_handle_.insert(s.order.id, h);
             return h;
         } else {
             idx = static_cast<uint32_t>(slots_.size());
@@ -69,7 +184,7 @@ public:
             s.occupied   = true;
             slots_.push_back(std::move(s));
             OrderHandle h{idx, 1};
-            id_to_handle_[slots_[idx].order.id] = h;
+            id_to_handle_.insert(slots_[idx].order.id, h);
             return h;
         }
     }
@@ -108,8 +223,7 @@ public:
 
     // External OrderId lookup (kept off the matching hot path)
     OrderHandle find_handle(OrderId id) const noexcept {
-        auto it = id_to_handle_.find(id);
-        return it == id_to_handle_.end() ? OrderHandle{} : it->second;
+        return id_to_handle_.find(id);
     }
 
     Order* get(OrderId id) noexcept {
@@ -129,9 +243,9 @@ public:
     std::size_t size() const noexcept { return id_to_handle_.size(); }
 
 private:
-    std::vector<OrderSlot>                  slots_;
-    std::vector<uint32_t>                   free_list_;
-    std::unordered_map<OrderId, OrderHandle> id_to_handle_;
+    std::vector<OrderSlot> slots_;
+    std::vector<uint32_t>  free_list_;
+    FlatIdMap              id_to_handle_;
 };
 
 // ── Intrusive Per-Level Queue View (for differential test compatibility) ──────
@@ -358,8 +472,10 @@ private:
 class FastOrderBook {
 public:
     std::vector<Fill> add(Order order);
+    void add_into(Order order, std::vector<Fill>& out_fills);
     bool cancel(OrderId id);
     std::vector<Fill> modify(OrderId id, Price new_price, Quantity new_qty, Timestamp ts = 0);
+    void modify_into(OrderId id, Price new_price, Quantity new_qty, Timestamp ts, std::vector<Fill>& out_fills);
 
     std::optional<Price> best_bid() const;
     std::optional<Price> best_ask() const;
@@ -393,7 +509,7 @@ private:
     Price best_bid_price_ = MIN_PRICE - 1;
     Price best_ask_price_ = MAX_PRICE + 1;
 
-    std::vector<Fill> match(Order& incoming);
+    void match_into(Order& incoming, std::vector<Fill>& fills);
     bool can_fully_fill(const Order& incoming) const;
     void rest(Order order);
     void update_best_bid_after_removal() noexcept;

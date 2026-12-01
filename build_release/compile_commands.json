@@ -127,6 +127,12 @@
 },
 {
   "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_alloc_prof.dir\\benchmarks\\alloc_prof.cpp.obj -c E:\\orderbook\\benchmarks\\alloc_prof.cpp",
+  "file": "E:\\orderbook\\benchmarks\\alloc_prof.cpp",
+  "output": "CMakeFiles\\orderbook_alloc_prof.dir\\benchmarks\\alloc_prof.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
   "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj -c E:\\orderbook\\src\\main.cpp",
   "file": "E:\\orderbook\\src\\main.cpp",
   "output": "CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj"

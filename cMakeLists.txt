@@ -84,6 +84,11 @@ add_executable(orderbook_latency
 )
 target_link_libraries(orderbook_latency PRIVATE orderbook_lib)
 
+add_executable(orderbook_alloc_prof
+  benchmarks/alloc_prof.cpp
+)
+target_link_libraries(orderbook_alloc_prof PRIVATE orderbook_lib)
+
 # --- CLI ---
 add_executable(orderbook_cli
   src/main.cpp

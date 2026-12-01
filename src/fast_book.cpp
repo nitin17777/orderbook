@@ -38,8 +38,8 @@ void FastOrderBook::update_best_ask_after_removal() noexcept {
     best_ask_price_ = asks_.next_active_up(best_ask_price_);
 }
 
-std::vector<Fill> FastOrderBook::match(Order& incoming) {
-    std::vector<Fill> fills;
+void FastOrderBook::match_into(Order& incoming, std::vector<Fill>& fills) {
+    fills.clear();
 
     if (incoming.side == Side::Buy) {
         while (incoming.status != OrderStatus::Cancelled &&
@@ -146,8 +146,6 @@ std::vector<Fill> FastOrderBook::match(Order& incoming) {
             }
         }
     }
-
-    return fills;
 }
 
 bool FastOrderBook::can_fully_fill(const Order& incoming) const {
@@ -198,25 +196,30 @@ bool FastOrderBook::can_fully_fill(const Order& incoming) const {
     return false;
 }
 
-std::vector<Fill> FastOrderBook::add(Order order) {
+void FastOrderBook::add_into(Order order, std::vector<Fill>& out_fills) {
+    out_fills.clear();
     if (order.tif == TimeInForce::FOK) {
         if (!can_fully_fill(order)) {
             order.status = OrderStatus::Cancelled;
-            return {};
+            return;
         }
     }
 
-    auto fills = match(order);
+    match_into(order, out_fills);
 
     if (order.type == OrderType::Market || order.tif == TimeInForce::IOC || order.tif == TimeInForce::FOK) {
         if (order.open_quantity() > 0)
             order.status = OrderStatus::Cancelled;
-        return fills;
+        return;
     }
 
     if (order.status != OrderStatus::Cancelled && order.open_quantity() > 0)
         rest(std::move(order));
+}
 
+std::vector<Fill> FastOrderBook::add(Order order) {
+    std::vector<Fill> fills;
+    add_into(std::move(order), fills);
     return fills;
 }
 
@@ -247,10 +250,11 @@ bool FastOrderBook::cancel(OrderId id) {
     return true;
 }
 
-std::vector<Fill> FastOrderBook::modify(OrderId id, Price new_price, Quantity new_qty, Timestamp ts) {
+void FastOrderBook::modify_into(OrderId id, Price new_price, Quantity new_qty, Timestamp ts, std::vector<Fill>& out_fills) {
+    out_fills.clear();
     OrderHandle h = pool_.find_handle(id);
     Order* o = pool_.get(h);
-    if (!o || o->is_terminal()) return {};
+    if (!o || o->is_terminal()) return;
 
     const Side     side      = o->side;
     const Price    old_price = o->price;
@@ -264,7 +268,7 @@ std::vector<Fill> FastOrderBook::modify(OrderId id, Price new_price, Quantity ne
             bids_.qty(old_price) -= reduce_by;
         else
             asks_.qty(old_price) -= reduce_by;
-        return {};
+        return;
     }
 
     // Priority-losing case: unlink in O(1), release, re-add
@@ -290,7 +294,13 @@ std::vector<Fill> FastOrderBook::modify(OrderId id, Price new_price, Quantity ne
     updated.timestamp = ts;
     updated.status    = OrderStatus::Accepted;
 
-    return add(std::move(updated));
+    add_into(std::move(updated), out_fills);
+}
+
+std::vector<Fill> FastOrderBook::modify(OrderId id, Price new_price, Quantity new_qty, Timestamp ts) {
+    std::vector<Fill> fills;
+    modify_into(id, new_price, new_qty, ts, fills);
+    return fills;
 }
 
 } // namespace orderbook
