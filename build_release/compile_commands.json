@@ -79,6 +79,12 @@
 },
 {
   "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_history_store.cpp.obj -c E:\\orderbook\\tests\\test_history_store.cpp",
+  "file": "E:\\orderbook\\tests\\test_history_store.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_history_store.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
   "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj -c E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
   "file": "E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
   "output": "CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj"
