@@ -121,6 +121,12 @@
 },
 {
   "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -isystem C:/msys64/mingw64/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_pipeline_prof.dir\\benchmarks\\pipeline_prof.cpp.obj -c E:\\orderbook\\benchmarks\\pipeline_prof.cpp",
+  "file": "E:\\orderbook\\benchmarks\\pipeline_prof.cpp",
+  "output": "CMakeFiles\\orderbook_pipeline_prof.dir\\benchmarks\\pipeline_prof.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
   "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\catch_chronometer.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\catch_chronometer.cpp",
   "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\catch_chronometer.cpp",
   "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\catch_chronometer.cpp.obj"

@@ -5,6 +5,7 @@ E:/orderbook/build_release/CMakeFiles/orderbook_bench.dir
 E:/orderbook/build_release/CMakeFiles/orderbook_latency.dir
 E:/orderbook/build_release/CMakeFiles/orderbook_cli.dir
 E:/orderbook/build_release/CMakeFiles/orderbook_gateway.dir
+E:/orderbook/build_release/CMakeFiles/orderbook_pipeline_prof.dir
 E:/orderbook/build_release/CMakeFiles/edit_cache.dir
 E:/orderbook/build_release/CMakeFiles/rebuild_cache.dir
 E:/orderbook/build_release/CMakeFiles/list_install_components.dir

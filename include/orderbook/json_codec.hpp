@@ -31,8 +31,10 @@
 
 #include <nlohmann/json.hpp>
 
+#include <charconv>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <string_view>
 #include <variant>
 #include <vector>
@@ -265,17 +267,74 @@ inline InboundMessage decode(std::string_view text) {
     }
 }
 
+// ── Fast Zero-DOM Outbound JSON Writer (Task 8.4) ───────────────────────────
+// Avoids nlohmann::json DOM tree heap allocations on every outbound message.
+namespace detail {
+
+struct JsonWriter {
+    std::string buf;
+
+    explicit JsonWriter(size_t reserve_bytes = 256) {
+        buf.reserve(reserve_bytes);
+    }
+
+    void raw(std::string_view sv) { buf.append(sv); }
+
+    void str(std::string_view sv) {
+        buf.push_back('"');
+        for (char c : sv) {
+            if (c == '"' || c == '\\') {
+                buf.push_back('\\');
+                buf.push_back(c);
+            } else if (static_cast<unsigned char>(c) < 0x20) {
+                // Escape control characters minimally
+                buf.append("\\u00");
+                static constexpr char hex[] = "0123456789abcdef";
+                buf.push_back(hex[(static_cast<unsigned char>(c) >> 4) & 0xF]);
+                buf.push_back(hex[static_cast<unsigned char>(c) & 0xF]);
+            } else {
+                buf.push_back(c);
+            }
+        }
+        buf.push_back('"');
+    }
+
+    void u64(uint64_t v) {
+        char tmp[24];
+        auto [ptr, ec] = std::to_chars(tmp, tmp + sizeof(tmp), v);
+        buf.append(tmp, static_cast<size_t>(ptr - tmp));
+    }
+
+    void i64(int64_t v) {
+        char tmp[24];
+        auto [ptr, ec] = std::to_chars(tmp, tmp + sizeof(tmp), v);
+        buf.append(tmp, static_cast<size_t>(ptr - tmp));
+    }
+
+    void dbl(double v) {
+        char tmp[32];
+        auto [ptr, ec] = std::to_chars(tmp, tmp + sizeof(tmp), v);
+        buf.append(tmp, static_cast<size_t>(ptr - tmp));
+    }
+};
+
+} // namespace detail
+
 // ── Outbound encoders (private execution reports) ─────────────────────────────
 
 inline std::string encode_parse_error(const ParseError& e) {
-    json j = {
-        {"type",    "error"},
-        {"channel", "system"},
-        {"status",  "error"},
-        {"error",   {{"code", e.code}, {"message", e.message}}}
-    };
-    if (!e.req_id.empty()) j["req_id"] = e.req_id;
-    return j.dump();
+    detail::JsonWriter w(192);
+    w.raw("{\"type\":\"error\",\"channel\":\"system\",\"status\":\"error\",\"error\":{\"code\":");
+    w.str(e.code);
+    w.raw(",\"message\":");
+    w.str(e.message);
+    w.raw("}");
+    if (!e.req_id.empty()) {
+        w.raw(",\"req_id\":");
+        w.str(e.req_id);
+    }
+    w.raw("}");
+    return std::move(w.buf);
 }
 
 // Called after engine emits OrderAccepted event.
@@ -286,26 +345,20 @@ inline std::string encode_order_accepted(
     const PlaceOrderReq& req,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "order_accepted"},
-        {"channel",   "private.orders"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "ok"},
-        {"payload",   {
-            {"order_id",        ev.order_id},
-            {"client_order_id", req.client_order_id},
-            {"user_id",         req.user_id},
-            {"side",            side_str(ev.side)},
-            {"order_type",      order_type_str(ev.order_type)},
-            {"time_in_force",   time_in_force_str(ev.tif)},
-            {"price",           req.price},
-            {"quantity",        req.quantity},
-            {"status",          "accepted"}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(320);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"order_accepted\",\"channel\":\"private.orders\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"order_id\":"); w.u64(ev.order_id);
+    w.raw(",\"client_order_id\":"); w.u64(req.client_order_id);
+    w.raw(",\"user_id\":"); w.u64(req.user_id);
+    w.raw(",\"side\":\""); w.raw(side_str(ev.side));
+    w.raw("\",\"order_type\":\""); w.raw(order_type_str(ev.order_type));
+    w.raw("\",\"time_in_force\":\""); w.raw(time_in_force_str(ev.tif));
+    w.raw("\",\"price\":"); w.i64(req.price);
+    w.raw(",\"quantity\":"); w.u64(req.quantity);
+    w.raw(",\"status\":\"accepted\"}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_order_rejected(
@@ -314,24 +367,19 @@ inline std::string encode_order_rejected(
     const PlaceOrderReq& req,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "order_rejected"},
-        {"channel",   "private.orders"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "error"},
-        {"error",     {{"code", reject_code(ev.reason)}, {"message", reject_msg(ev.reason)}}},
-        {"payload",   {
-            {"client_order_id", req.client_order_id},
-            {"user_id",         req.user_id}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(288);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"order_rejected\",\"channel\":\"private.orders\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"error\",\"error\":{\"code\":\""); w.raw(reject_code(ev.reason));
+    w.raw("\",\"message\":"); w.str(reject_msg(ev.reason));
+    w.raw("},\"payload\":{\"client_order_id\":"); w.u64(req.client_order_id);
+    w.raw(",\"user_id\":"); w.u64(req.user_id);
+    w.raw("}}");
+    return std::move(w.buf);
 }
 
 // Per-fill execution report for the TAKER (the submitting user).
-// resting_order_id is needed to look up remaining qty; we pass it explicitly.
 inline std::string encode_execution_taker(
     const std::string& req_id,
     const EventFill& ev,
@@ -340,26 +388,20 @@ inline std::string encode_execution_taker(
     bool fully_filled,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "execution"},
-        {"channel",   "private.fills"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "ok"},
-        {"payload",   {
-            {"order_id",        ev.taker_id},
-            {"client_order_id", req.client_order_id},
-            {"user_id",         req.user_id},
-            {"side",            side_str(req.side)},
-            {"role",            "taker"},
-            {"match_price",     ev.price},
-            {"filled_qty",      ev.quantity},
-            {"remaining_qty",   remaining_qty},
-            {"order_status",    fully_filled ? "filled" : "partially_filled"}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(320);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"execution\",\"channel\":\"private.fills\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"order_id\":"); w.u64(ev.taker_id);
+    w.raw(",\"client_order_id\":"); w.u64(req.client_order_id);
+    w.raw(",\"user_id\":"); w.u64(req.user_id);
+    w.raw(",\"side\":\""); w.raw(side_str(req.side));
+    w.raw("\",\"role\":\"taker\",\"match_price\":"); w.i64(ev.price);
+    w.raw(",\"filled_qty\":"); w.u64(ev.quantity);
+    w.raw(",\"remaining_qty\":"); w.u64(remaining_qty);
+    w.raw(",\"order_status\":\""); w.raw(fully_filled ? "filled" : "partially_filled");
+    w.raw("\"}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_order_cancelled(
@@ -369,22 +411,16 @@ inline std::string encode_order_cancelled(
     ClientOrderId clord_id,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "order_cancelled"},
-        {"channel",   "private.orders"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "ok"},
-        {"payload",   {
-            {"order_id",        ev.order_id},
-            {"client_order_id", clord_id},
-            {"user_id",         user_id},
-            {"remaining_qty",   ev.remaining_qty},
-            {"status",          "cancelled"}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(256);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"order_cancelled\",\"channel\":\"private.orders\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"order_id\":"); w.u64(ev.order_id);
+    w.raw(",\"client_order_id\":"); w.u64(clord_id);
+    w.raw(",\"user_id\":"); w.u64(user_id);
+    w.raw(",\"remaining_qty\":"); w.u64(ev.remaining_qty);
+    w.raw(",\"status\":\"cancelled\"}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_order_modified(
@@ -394,24 +430,18 @@ inline std::string encode_order_modified(
     ClientOrderId clord_id,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "order_modified"},
-        {"channel",   "private.orders"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "ok"},
-        {"payload",   {
-            {"order_id",        ev.order_id},
-            {"client_order_id", clord_id},
-            {"user_id",         user_id},
-            {"side",            side_str(ev.side)},
-            {"new_price",       ev.new_price},
-            {"new_quantity",    ev.new_quantity},
-            {"status",          "modified"}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(288);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"order_modified\",\"channel\":\"private.orders\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"order_id\":"); w.u64(ev.order_id);
+    w.raw(",\"client_order_id\":"); w.u64(clord_id);
+    w.raw(",\"user_id\":"); w.u64(user_id);
+    w.raw(",\"side\":\""); w.raw(side_str(ev.side));
+    w.raw("\",\"new_price\":"); w.i64(ev.new_price);
+    w.raw(",\"new_quantity\":"); w.u64(ev.new_quantity);
+    w.raw(",\"status\":\"modified\"}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_cancel_rejected(
@@ -419,66 +449,45 @@ inline std::string encode_cancel_rejected(
     const EventCancelRejected& ev,
     uint64_t seq)
 {
-    json j = {
-        {"req_id",    req_id},
-        {"type",      "cancel_rejected"},
-        {"channel",   "private.orders"},
-        {"seq",       seq},
-        {"timestamp", ev.header.engine_time},
-        {"status",    "error"},
-        {"error",     {{"code", reject_code(ev.reason)}, {"message", reject_msg(ev.reason)}}}
-    };
-    return j.dump();
+    detail::JsonWriter w(224);
+    w.raw("{\"req_id\":"); w.str(req_id);
+    w.raw(",\"type\":\"cancel_rejected\",\"channel\":\"private.orders\",\"seq\":"); w.u64(seq);
+    w.raw(",\"timestamp\":"); w.u64(ev.header.engine_time);
+    w.raw(",\"status\":\"error\",\"error\":{\"code\":\""); w.raw(reject_code(ev.reason));
+    w.raw("\",\"message\":"); w.str(reject_msg(ev.reason));
+    w.raw("}}");
+    return std::move(w.buf);
 }
 
 // ── Outbound encoders (public market data) ────────────────────────────────────
 // These functions accept ONLY sanitized public types — no user/order IDs leak.
 
 inline std::string encode_trade(const PublicTrade& t) {
-    json j = {
-        {"type",      "trade"},
-        {"channel",   "public.trades"},
-        {"seq",       t.seq},
-        {"timestamp", t.timestamp},
-        {"status",    "ok"},
-        {"payload",   {
-            {"price",          t.price},
-            {"quantity",       t.quantity},
-            {"aggressor_side", side_str(t.aggressor_side)}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(192);
+    w.raw("{\"type\":\"trade\",\"channel\":\"public.trades\",\"seq\":"); w.u64(t.seq);
+    w.raw(",\"timestamp\":"); w.u64(t.timestamp);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"price\":"); w.i64(t.price);
+    w.raw(",\"quantity\":"); w.u64(t.quantity);
+    w.raw(",\"aggressor_side\":\""); w.raw(side_str(t.aggressor_side));
+    w.raw("\"}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_bbo(const BBO& b) {
-    json payload;
-    if (b.has_bid()) {
-        payload["bid_price"] = *b.bid_price;
-        payload["bid_qty"]   = b.bid_qty;
-    } else {
-        payload["bid_price"] = nullptr;
-        payload["bid_qty"]   = 0;
-    }
-    if (b.has_ask()) {
-        payload["ask_price"] = *b.ask_price;
-        payload["ask_qty"]   = b.ask_qty;
-    } else {
-        payload["ask_price"] = nullptr;
-        payload["ask_qty"]   = 0;
-    }
-    if (b.spread())    payload["spread"]    = *b.spread();
-    else               payload["spread"]    = nullptr;
-    if (b.mid_price()) payload["mid_price"] = *b.mid_price();
-    else               payload["mid_price"] = nullptr;
-
-    json j = {
-        {"type",    "bbo"},
-        {"channel", "public.bbo"},
-        {"seq",     b.seq},
-        {"status",  "ok"},
-        {"payload", payload}
-    };
-    return j.dump();
+    detail::JsonWriter w(224);
+    w.raw("{\"type\":\"bbo\",\"channel\":\"public.bbo\",\"seq\":"); w.u64(b.seq);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"bid_price\":");
+    if (b.has_bid()) { w.i64(*b.bid_price); } else { w.raw("null"); }
+    w.raw(",\"bid_qty\":"); w.u64(b.has_bid() ? b.bid_qty : 0);
+    w.raw(",\"ask_price\":");
+    if (b.has_ask()) { w.i64(*b.ask_price); } else { w.raw("null"); }
+    w.raw(",\"ask_qty\":"); w.u64(b.has_ask() ? b.ask_qty : 0);
+    w.raw(",\"spread\":");
+    if (auto sp = b.spread()) { w.i64(*sp); } else { w.raw("null"); }
+    w.raw(",\"mid_price\":");
+    if (auto mp = b.mid_price()) { w.dbl(*mp); } else { w.raw("null"); }
+    w.raw("}}");
+    return std::move(w.buf);
 }
 
 inline std::string encode_depth_snapshot(const L2Snapshot& snap, const std::string& req_id = "") {
@@ -499,19 +508,14 @@ inline std::string encode_depth_snapshot(const L2Snapshot& snap, const std::stri
 }
 
 inline std::string encode_depth_update(const L2Delta& d) {
-    json j = {
-        {"type",     "depth_update"},
-        {"channel",  "public.depth_l2"},
-        {"seq",      d.seq},
-        {"prev_seq", d.prev_seq},
-        {"status",   "ok"},
-        {"payload",  {
-            {"side",    side_str(d.side)},
-            {"price",   d.price},
-            {"new_qty", d.new_qty}
-        }}
-    };
-    return j.dump();
+    detail::JsonWriter w(192);
+    w.raw("{\"type\":\"depth_update\",\"channel\":\"public.depth_l2\",\"seq\":"); w.u64(d.seq);
+    w.raw(",\"prev_seq\":"); w.u64(d.prev_seq);
+    w.raw(",\"status\":\"ok\",\"payload\":{\"side\":\""); w.raw(side_str(d.side));
+    w.raw("\",\"price\":"); w.i64(d.price);
+    w.raw(",\"new_qty\":"); w.u64(d.new_qty);
+    w.raw("}}");
+    return std::move(w.buf);
 }
 
 } // namespace codec

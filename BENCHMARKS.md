@@ -215,7 +215,34 @@ All future optimizations (Phase 8+) must be recorded in the following format:
   - `Balanced`: **`0.90 M ops/s`**, **`1,098.7 cycles/op`** (**2.5x slower**), `p50=200 ns`, `p99=2,000 ns`
 - **Explanation:** In `match()`, `cancel()`, `modify()`, and `rest()`, every operation accesses **both** `Order` fields (`id`, `user_id`, `quantity`, `filled`, `status`) **and** intrusive link metadata (`prev`, `next`, `generation`, `occupied`). Splitting them into two separate vectors doubled the number of independent memory streams / cache-line misses per random slot lookup and doubled vector growth checks. Keeping **AoS `OrderSlot` (80B)** co-locates `Order` and its intrusive links in one contiguous fetch and was kept as the winner.
 - **False-Sharing Audit (Ahead of Milestone 5 Concurrency):**
-  - Single-writer `FastOrderBook` / `PriceLevelArray` / `Engine` are safe when pinned to one matching thread, **but** adjacent sharded `Engine` instances or SPSC ring-buffer producer/consumer indices (`write_idx_` vs `read_idx_`) will suffer 64B cache-line bouncing unless separated with `alignas(64)`. Milestone 5 concurrent queues and shard state must enforce `alignas(64)` isolation between producer-owned and consumer-owned fields.
+  - Single-writer `FastOrderBook`, `PriceLevelArray`, and `Engine` are free of intra-thread false sharing.
+  - Ahead of Milestone 5 concurrency (SPSC gateway-to-engine ring buffers and sharded engines), producer-owned indices (`write_idx_`) and consumer-owned indices (`read_idx_`), as well as adjacent shard instances, must be separated with `alignas(64)` to prevent cross-core 64-byte cache-line bouncing.
+
+### [2026-12-01] Task 8.4 — End-to-End Pipeline Profiling & Outbound JSON Optimization
+- **Hypothesis:** Matching (`OrderBook` ~265 ns) is a tiny fraction of the full Gateway request path (`decode -> engine + WAL -> MarketDataFeed -> encode -> network`). Profiling every stage will identify the true Amdahl's-Law bottleneck.
+- **Baseline (`orderbook_pipeline_prof.exe`, Release `-O3 -DNDEBUG`, `Balanced`, `n=20,000`, `pin-core 0`):**
+
+| Stage | `WAL=Buffered` (ns/op / %) | `WAL=FlushOnWrite` (ns/op / %) |
+| :--- | :--- | :--- |
+| 1. Gateway JSON Decode (`nlohmann::json::parse`) | 3,794.2 ns (12.8%) | 3,707.2 ns (11.9%) |
+| 2. Engine + WAL + OrderBook | 4,809.3 ns (16.2%) | 6,819.9 ns (21.9%) |
+| 3. Market Data Feed (`process` + `flush_pending`) | 880.4 ns (3.0%) | 809.6 ns (2.6%) |
+| **4. Outbound JSON Encode (`nlohmann::json` DOM + `.dump()`)** | **20,157.4 ns (68.0%)** | **19,788.4 ns (63.6%)** |
+| **Total In-Process Pipeline** (`3.72` outbound msgs/op) | **29,641.3 ns/op** | **31,125.1 ns/op** |
+
+- **Change:** Replaced `nlohmann::json` DOM tree construction + `.dump()` in all 9 hot outbound encoders in [json_codec.hpp](file:///e:/orderbook/include/orderbook/json_codec.hpp) (`encode_order_accepted`, `encode_order_rejected`, `encode_execution_taker`, `encode_order_cancelled`, `encode_order_modified`, `encode_cancel_rejected`, `encode_trade`, `encode_bbo`, `encode_depth_update`) with a zero-DOM `detail::JsonWriter` using a single pre-reserved `std::string` and `std::to_chars`.
+- **Result (`orderbook_pipeline_prof.exe`, identical protocol):**
+
+| Stage | Before (`FlushOnWrite`) | After (`FlushOnWrite`) | After (`Buffered`) | Speedup |
+| :--- | :--- | :--- | :--- | :--- |
+| 1. Gateway JSON Decode | 3,707.2 ns (11.9%) | 4,263.6 ns (42.4%) | 3,995.2 ns (55.2%) | — |
+| 2. Engine + WAL + Book | 6,819.9 ns (21.9%) | 3,425.6 ns (34.0%) | 1,147.6 ns (15.8%) | — |
+| 3. Market Data Feed | 809.6 ns (2.6%) | 905.6 ns (9.0%) | 780.1 ns (10.8%) | — |
+| **4. Outbound JSON Encode** | **19,788.4 ns (63.6%)** | **1,466.9 ns (14.6%)** | **1,321.1 ns (18.2%)** | **13.5x–15.3x faster** |
+| **Total In-Process Pipeline** | **31,125.1 ns/op** | **10,061.7 ns/op** | **7,243.9 ns/op** | **3.09x–4.09x faster** |
+
+- **Explanation:** Each command emits an average of `3.72` outbound JSON messages (`order_accepted`, `execution`, `trade`, `bbo`, `depth_update`). Constructing a `nlohmann::json` DOM tree caused ~20–40 heap allocations per message (~100+ allocations/op), dominating 64–68% of the entire in-process pipeline. Direct `std::to_chars` serialization into a single pre-reserved string cut outbound encoding by **13.5x–15.3x** and accelerated the full in-process pipeline by **3.09x–4.09x**. Under Amdahl's Law, the new dominant in-process cost is inbound `nlohmann::json::parse` (`42%–55%`), followed by `WAL` `FlushOnWrite` (`~2.3 us` over `Buffered`).
+
 
 
 

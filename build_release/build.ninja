@@ -370,6 +370,40 @@ build orderbook_gateway.exe: CXX_EXECUTABLE_LINKER__orderbook_gateway_Release CM
   TARGET_IMPLIB = liborderbook_gateway.dll.a
   TARGET_PDB = orderbook_gateway.exe.dbg
 
+# =============================================================================
+# Object build statements for EXECUTABLE target orderbook_pipeline_prof
+
+
+#############################################
+# Order-only phony target for orderbook_pipeline_prof
+
+build cmake_object_order_depends_target_orderbook_pipeline_prof: phony || cmake_object_order_depends_target_orderbook_lib
+
+build CMakeFiles/orderbook_pipeline_prof.dir/benchmarks/pipeline_prof.cpp.obj: CXX_COMPILER__orderbook_pipeline_prof_unscanned_Release E$:/orderbook/benchmarks/pipeline_prof.cpp || cmake_object_order_depends_target_orderbook_pipeline_prof
+  DEP_FILE = CMakeFiles\orderbook_pipeline_prof.dir\benchmarks\pipeline_prof.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
+  INCLUDES = -IE:/orderbook/include -isystem C:/msys64/mingw64/include
+  OBJECT_DIR = CMakeFiles\orderbook_pipeline_prof.dir
+  OBJECT_FILE_DIR = CMakeFiles\orderbook_pipeline_prof.dir\benchmarks
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target orderbook_pipeline_prof
+
+
+#############################################
+# Link the executable orderbook_pipeline_prof.exe
+
+build orderbook_pipeline_prof.exe: CXX_EXECUTABLE_LINKER__orderbook_pipeline_prof_Release CMakeFiles/orderbook_pipeline_prof.dir/benchmarks/pipeline_prof.cpp.obj | liborderbook_lib.a || liborderbook_lib.a
+  FLAGS = -O3 -DNDEBUG
+  LINK_LIBRARIES = liborderbook_lib.a  -lws2_32  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
+  OBJECT_DIR = CMakeFiles\orderbook_pipeline_prof.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  TARGET_FILE = orderbook_pipeline_prof.exe
+  TARGET_IMPLIB = liborderbook_pipeline_prof.dll.a
+  TARGET_PDB = orderbook_pipeline_prof.exe.dbg
+
 
 #############################################
 # Utility command for edit_cache
@@ -1761,6 +1795,8 @@ build orderbook_latency: phony orderbook_latency.exe
 
 build orderbook_lib: phony liborderbook_lib.a
 
+build orderbook_pipeline_prof: phony orderbook_pipeline_prof.exe
+
 build orderbook_tests: phony orderbook_tests.exe
 
 # =============================================================================
@@ -1771,7 +1807,7 @@ build orderbook_tests: phony orderbook_tests.exe
 #############################################
 # Folder: E:/orderbook/build_release
 
-build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_cli.exe orderbook_gateway.exe _deps/catch2-build/all _deps/benchmark-build/all
+build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_cli.exe orderbook_gateway.exe orderbook_pipeline_prof.exe _deps/catch2-build/all _deps/benchmark-build/all
 
 # =============================================================================
 
