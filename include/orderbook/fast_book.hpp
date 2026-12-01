@@ -3,12 +3,15 @@
 #include "orderbook/order.hpp"
 #include "orderbook/fill.hpp"
 
-#include <vector>
-#include <deque>
-#include <unordered_map>
-#include <optional>
+#include <algorithm>
+#include <array>
+#include <bit>
 #include <cassert>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <unordered_map>
+#include <vector>
 
 namespace orderbook {
 
@@ -17,89 +20,334 @@ inline constexpr Price MAX_PRICE = 10'000;
 inline constexpr std::size_t NUM_LEVELS =
     static_cast<std::size_t>(MAX_PRICE - MIN_PRICE + 1);
 
-// ── Order Pool ────────────────────────────────────────────────────────────────
+inline constexpr uint32_t INVALID_SLOT = std::numeric_limits<uint32_t>::max();
+
+// ── Generation-Checked Handle & Dense Slot Pool ──────────────────────────────
+
+struct OrderHandle {
+    uint32_t index{INVALID_SLOT};
+    uint32_t generation{0};
+
+    bool valid() const noexcept { return index != INVALID_SLOT; }
+};
+
+struct OrderSlot {
+    Order    order{};
+    uint32_t prev{INVALID_SLOT};
+    uint32_t next{INVALID_SLOT};
+    uint32_t generation{1};
+    bool     occupied{false};
+};
 
 class OrderPool {
 public:
-    void insert(Order order) {
-        pool_[order.id] = std::move(order);
+    explicit OrderPool(std::size_t initial_capacity = 16384) {
+        slots_.reserve(initial_capacity);
+        free_list_.reserve(initial_capacity / 4);
     }
 
-    Order* get(OrderId id) {
-        auto it = pool_.find(id);
-        return it == pool_.end() ? nullptr : &it->second;
-    }
-
-    const Order* get(OrderId id) const {
-        auto it = pool_.find(id);
-        return it == pool_.end() ? nullptr : &it->second;
-    }
-
-    void erase(OrderId id) { pool_.erase(id); }
-    void clear()           { pool_.clear(); }   // ← added
-
-    std::size_t size() const { return pool_.size(); }
-
-private:
-    std::unordered_map<OrderId, Order> pool_;
-};
-
-// ── Price Level Array ─────────────────────────────────────────────────────────
-
-class PriceLevelArray {
-public:
-    PriceLevelArray() : levels_(NUM_LEVELS), qty_(NUM_LEVELS, 0) {}
-
-    void push(Price price, OrderId id) {
-        levels_[index(price)].push_back(id);
-    }
-
-    OrderId front(Price price) const {
-        const auto& q = levels_[index(price)];
-        return q.empty() ? INVALID_ORDER_ID : q.front();
-    }
-
-    void pop_front(Price price) {
-        levels_[index(price)].pop_front();  // O(1) — deque
-    }
-
-    void erase(Price price, OrderId id) {
-        auto& q = levels_[index(price)];
-        for (auto it = q.begin(); it != q.end(); ++it) {
-            if (*it == id) {
-                q.erase(it);
-                break;
-            }
+    OrderHandle allocate(Order order) {
+        uint32_t idx;
+        if (!free_list_.empty()) {
+            idx = free_list_.back();
+            free_list_.pop_back();
+            OrderSlot& s = slots_[idx];
+            s.order    = std::move(order);
+            s.prev     = INVALID_SLOT;
+            s.next     = INVALID_SLOT;
+            s.occupied = true;
+            OrderHandle h{idx, s.generation};
+            id_to_handle_[s.order.id] = h;
+            return h;
+        } else {
+            idx = static_cast<uint32_t>(slots_.size());
+            OrderSlot s{};
+            s.order      = std::move(order);
+            s.prev       = INVALID_SLOT;
+            s.next       = INVALID_SLOT;
+            s.generation = 1;
+            s.occupied   = true;
+            slots_.push_back(std::move(s));
+            OrderHandle h{idx, 1};
+            id_to_handle_[slots_[idx].order.id] = h;
+            return h;
         }
     }
 
-    bool empty(Price price) const {
-        return levels_[index(price)].empty();
+    void release(uint32_t idx) {
+        assert(idx < slots_.size() && slots_[idx].occupied);
+        OrderSlot& s = slots_[idx];
+        id_to_handle_.erase(s.order.id);
+        s.occupied = false;
+        s.prev     = INVALID_SLOT;
+        s.next     = INVALID_SLOT;
+        ++s.generation; // invalidate stale handles
+        free_list_.push_back(idx);
     }
 
-    const std::deque<OrderId>& queue(Price price) const {
-        return levels_[index(price)];
+    // Direct O(1) slot access (used on the matching hot path — zero hashing)
+    OrderSlot&       slot(uint32_t idx)       noexcept { return slots_[idx]; }
+    const OrderSlot& slot(uint32_t idx) const noexcept { return slots_[idx]; }
+
+    const std::vector<OrderSlot>& slots() const noexcept { return slots_; }
+
+    // Generation-checked handle lookup
+    Order* get(OrderHandle h) noexcept {
+        if (!h.valid() || h.index >= slots_.size()) return nullptr;
+        OrderSlot& s = slots_[h.index];
+        if (!s.occupied || s.generation != h.generation) return nullptr;
+        return &s.order;
     }
 
-    // ── Per-level aggregate quantity ──────────────────────────────────────────
-    // Maintained incrementally by FastOrderBook (not by PriceLevelArray itself).
-    // PriceLevelArray exposes mutable accessors so FastOrderBook can adjust them.
-    Quantity& qty(Price price)        { return qty_[index(price)]; }
-    Quantity  qty(Price price) const  { return qty_[index(price)]; }
+    const Order* get(OrderHandle h) const noexcept {
+        if (!h.valid() || h.index >= slots_.size()) return nullptr;
+        const OrderSlot& s = slots_[h.index];
+        if (!s.occupied || s.generation != h.generation) return nullptr;
+        return &s.order;
+    }
 
-    // Clear all levels — each deque.clear() is O(n) elements,
-    // but the deque objects themselves stay allocated in the vector.
-    // This is the cheap reset — no heap alloc/free of the 10k slots.
+    // External OrderId lookup (kept off the matching hot path)
+    OrderHandle find_handle(OrderId id) const noexcept {
+        auto it = id_to_handle_.find(id);
+        return it == id_to_handle_.end() ? OrderHandle{} : it->second;
+    }
+
+    Order* get(OrderId id) noexcept {
+        return get(find_handle(id));
+    }
+
+    const Order* get(OrderId id) const noexcept {
+        return get(find_handle(id));
+    }
+
     void clear() {
-        for (auto& q : levels_) q.clear();
-        std::fill(qty_.begin(), qty_.end(), Quantity{0});
+        slots_.clear();
+        free_list_.clear();
+        id_to_handle_.clear();
+    }
+
+    std::size_t size() const noexcept { return id_to_handle_.size(); }
+
+private:
+    std::vector<OrderSlot>                  slots_;
+    std::vector<uint32_t>                   free_list_;
+    std::unordered_map<OrderId, OrderHandle> id_to_handle_;
+};
+
+// ── Intrusive Per-Level Queue View (for differential test compatibility) ──────
+
+class LevelQueueView {
+public:
+    class Iterator {
+    public:
+        Iterator(uint32_t idx, const std::vector<OrderSlot>* slots) noexcept
+            : idx_(idx), slots_(slots) {}
+
+        OrderId operator*() const noexcept {
+            return (*slots_)[idx_].order.id;
+        }
+
+        Iterator& operator++() noexcept {
+            idx_ = (*slots_)[idx_].next;
+            return *this;
+        }
+
+        bool operator!=(const Iterator& other) const noexcept {
+            return idx_ != other.idx_;
+        }
+
+    private:
+        uint32_t idx_;
+        const std::vector<OrderSlot>* slots_;
+    };
+
+    LevelQueueView(uint32_t head, const std::vector<OrderSlot>* slots) noexcept
+        : head_(head), slots_(slots) {}
+
+    bool empty() const noexcept { return head_ == INVALID_SLOT; }
+
+    Iterator begin() const noexcept { return Iterator(head_, slots_); }
+    Iterator end()   const noexcept { return Iterator(INVALID_SLOT, slots_); }
+
+private:
+    uint32_t head_;
+    const std::vector<OrderSlot>* slots_;
+};
+
+// ── Price Level Array with Intrusive Lists & 2-Level Active Bitset ───────────
+
+class PriceLevelArray {
+public:
+    static constexpr std::size_t L1_WORDS = (NUM_LEVELS + 63) / 64;   // 157
+    static constexpr std::size_t L2_WORDS = (L1_WORDS + 63) / 64;     // 3
+
+    struct LevelHead {
+        uint32_t head{INVALID_SLOT};
+        uint32_t tail{INVALID_SLOT};
+        Quantity qty{0};
+    };
+
+    PriceLevelArray() : levels_(NUM_LEVELS) {
+        l1_.fill(0);
+        l2_.fill(0);
+    }
+
+    void push_back(Price price, uint32_t slot_idx, OrderPool& pool) noexcept {
+        const std::size_t lvl = index(price);
+        LevelHead& lh = levels_[lvl];
+        OrderSlot& s  = pool.slot(slot_idx);
+        s.prev = lh.tail;
+        s.next = INVALID_SLOT;
+
+        if (lh.tail != INVALID_SLOT) {
+            pool.slot(lh.tail).next = slot_idx;
+        } else {
+            lh.head = slot_idx;
+            set_bit(lvl);
+        }
+        lh.tail = slot_idx;
+    }
+
+    void unlink(Price price, uint32_t slot_idx, OrderPool& pool) noexcept {
+        const std::size_t lvl = index(price);
+        LevelHead& lh = levels_[lvl];
+        OrderSlot& s  = pool.slot(slot_idx);
+
+        if (s.prev != INVALID_SLOT) {
+            pool.slot(s.prev).next = s.next;
+        } else {
+            lh.head = s.next;
+        }
+
+        if (s.next != INVALID_SLOT) {
+            pool.slot(s.next).prev = s.prev;
+        } else {
+            lh.tail = s.prev;
+        }
+
+        s.prev = INVALID_SLOT;
+        s.next = INVALID_SLOT;
+
+        if (lh.head == INVALID_SLOT) {
+            clear_bit(lvl);
+        }
+    }
+
+    uint32_t front_slot(Price price) const noexcept {
+        return levels_[index(price)].head;
+    }
+
+    bool empty(Price price) const noexcept {
+        return levels_[index(price)].head == INVALID_SLOT;
+    }
+
+    LevelQueueView queue(Price price, const OrderPool& pool) const noexcept {
+        return LevelQueueView(levels_[index(price)].head, &pool.slots());
+    }
+
+    // O(1) lowest active price >= from_price (for asks)
+    Price next_active_up(Price from_price) const noexcept {
+        if (from_price < MIN_PRICE) from_price = MIN_PRICE;
+        if (from_price > MAX_PRICE) return MAX_PRICE + 1;
+
+        std::size_t idx = index(from_price);
+        std::size_t w1  = idx >> 6;
+        unsigned    b1  = static_cast<unsigned>(idx & 63);
+
+        uint64_t masked = l1_[w1] & (~0ULL << b1);
+        if (masked != 0) {
+            return static_cast<Price>((w1 << 6) + std::countr_zero(masked)) + MIN_PRICE;
+        }
+
+        // Check remaining L1 words via L2 summary bitset
+        std::size_t w2 = w1 >> 6;
+        unsigned    b2 = static_cast<unsigned>(w1 & 63);
+        if (b2 < 63) {
+            uint64_t m2 = l2_[w2] & (~0ULL << (b2 + 1));
+            if (m2 != 0) {
+                std::size_t next_w1 = (w2 << 6) + std::countr_zero(m2);
+                return static_cast<Price>((next_w1 << 6) + std::countr_zero(l1_[next_w1])) + MIN_PRICE;
+            }
+        }
+        for (std::size_t i = w2 + 1; i < L2_WORDS; ++i) {
+            if (l2_[i] != 0) {
+                std::size_t next_w1 = (i << 6) + std::countr_zero(l2_[i]);
+                return static_cast<Price>((next_w1 << 6) + std::countr_zero(l1_[next_w1])) + MIN_PRICE;
+            }
+        }
+        return MAX_PRICE + 1;
+    }
+
+    // O(1) highest active price <= from_price (for bids)
+    Price next_active_down(Price from_price) const noexcept {
+        if (from_price > MAX_PRICE) from_price = MAX_PRICE;
+        if (from_price < MIN_PRICE) return MIN_PRICE - 1;
+
+        std::size_t idx = index(from_price);
+        std::size_t w1  = idx >> 6;
+        unsigned    b1  = static_cast<unsigned>(idx & 63);
+
+        uint64_t mask = (b1 == 63) ? ~0ULL : ((1ULL << (b1 + 1)) - 1ULL);
+        uint64_t masked = l1_[w1] & mask;
+        if (masked != 0) {
+            std::size_t bit = 63 - static_cast<std::size_t>(std::countl_zero(masked));
+            return static_cast<Price>((w1 << 6) + bit) + MIN_PRICE;
+        }
+
+        std::size_t w2 = w1 >> 6;
+        unsigned    b2 = static_cast<unsigned>(w1 & 63);
+        if (b2 > 0) {
+            uint64_t m2 = l2_[w2] & ((1ULL << b2) - 1ULL);
+            if (m2 != 0) {
+                std::size_t prev_w1 = (w2 << 6) + (63 - static_cast<std::size_t>(std::countl_zero(m2)));
+                std::size_t bit = 63 - static_cast<std::size_t>(std::countl_zero(l1_[prev_w1]));
+                return static_cast<Price>((prev_w1 << 6) + bit) + MIN_PRICE;
+            }
+        }
+        for (std::size_t i = w2; i > 0; --i) {
+            std::size_t wi = i - 1;
+            if (l2_[wi] != 0) {
+                std::size_t prev_w1 = (wi << 6) + (63 - static_cast<std::size_t>(std::countl_zero(l2_[wi])));
+                std::size_t bit = 63 - static_cast<std::size_t>(std::countl_zero(l1_[prev_w1]));
+                return static_cast<Price>((prev_w1 << 6) + bit) + MIN_PRICE;
+            }
+        }
+        return MIN_PRICE - 1;
+    }
+
+    Quantity& qty(Price price)       noexcept { return levels_[index(price)].qty; }
+    Quantity  qty(Price price) const noexcept { return levels_[index(price)].qty; }
+
+    void clear() noexcept {
+        for (auto& lvl : levels_) {
+            lvl.head = INVALID_SLOT;
+            lvl.tail = INVALID_SLOT;
+            lvl.qty  = 0;
+        }
+        l1_.fill(0);
+        l2_.fill(0);
     }
 
 private:
-    std::vector<std::deque<OrderId>> levels_;
-    std::vector<Quantity>            qty_;     // per-level aggregate resting qty
+    std::vector<LevelHead>            levels_;
+    std::array<uint64_t, L1_WORDS>    l1_{};
+    std::array<uint64_t, L2_WORDS>    l2_{};
 
-    static std::size_t index(Price price) {
+    void set_bit(std::size_t lvl) noexcept {
+        const std::size_t w1 = lvl >> 6;
+        l1_[w1] |= (1ULL << (lvl & 63));
+        l2_[w1 >> 6] |= (1ULL << (w1 & 63));
+    }
+
+    void clear_bit(std::size_t lvl) noexcept {
+        const std::size_t w1 = lvl >> 6;
+        l1_[w1] &= ~(1ULL << (lvl & 63));
+        if (l1_[w1] == 0) {
+            l2_[w1 >> 6] &= ~(1ULL << (w1 & 63));
+        }
+    }
+
+    static std::size_t index(Price price) noexcept {
         assert(price >= MIN_PRICE && price <= MAX_PRICE);
         return static_cast<std::size_t>(price - MIN_PRICE);
     }
@@ -123,21 +371,13 @@ public:
     const PriceLevelArray& asks() const { return asks_; }
     const OrderPool&       pool() const { return pool_; }
 
-    // ── Per-level aggregate quantity (L2 depth support) ───────────────────────
-    // Returns the total resting quantity at the given price level.
-    // The aggregate is maintained incrementally:
-    //   • Incremented when an order rests (rest()).
-    //   • Decremented by fill quantity during matching.
-    //   • Decremented by remaining_qty at cancel time (lazy-cancel policy:
-    //     tombstones left in the deque are NOT counted — the aggregate is
-    //     adjusted immediately when cancel() is called, not when the stale
-    //     ID is later skipped during a match walk).
+    LevelQueueView bid_queue(Price price) const noexcept { return bids_.queue(price, pool_); }
+    LevelQueueView ask_queue(Price price) const noexcept { return asks_.queue(price, pool_); }
+
     Quantity bid_level_qty(Price price) const { return bids_.qty(price); }
     Quantity ask_level_qty(Price price) const { return asks_.qty(price); }
 
-    // Reset all state. The 10k deque slots stay allocated — only contents
-    // are cleared. Construction cost is paid once; reset is cheap per iter.
-    void reset() {                          // ← replaced old version
+    void reset() {
         bids_.clear();
         asks_.clear();
         pool_.clear();
@@ -156,8 +396,8 @@ private:
     std::vector<Fill> match(Order& incoming);
     bool can_fully_fill(const Order& incoming) const;
     void rest(Order order);
-    void update_best_bid_after_removal();
-    void update_best_ask_after_removal();
+    void update_best_bid_after_removal() noexcept;
+    void update_best_ask_after_removal() noexcept;
 };
 
 } // namespace orderbook

@@ -226,6 +226,79 @@ int main(int argc, char* argv[]) {
             },
             total_hist, limit_hist, market_hist, cancel_hist, modify_hist,
             elapsed_ns, total_cycles);
+    } else if (cfg.mode == "match_diag") {
+        auto make_lim = [](OrderId id, Side s, Price p, Quantity q) {
+            Order o{};
+            o.id = id; o.side = s; o.type = OrderType::Limit;
+            o.status = OrderStatus::Accepted;
+            o.price = p; o.quantity = q; o.filled = 0; o.timestamp = id;
+            return o;
+        };
+
+        std::cout << "LimitMatch Diagnostic (median of 200 trials after 50 warmup trials, N fills):\n";
+        std::cout << std::setw(6) << "N"
+                  << std::setw(16) << "OrderBook(ns)"
+                  << std::setw(16) << "FastBook(ns)"
+                  << std::setw(18) << "Fast+Dummy101(ns)"
+                  << std::setw(18) << "ScanCost(ns)"
+                  << std::setw(18) << "PoolCost(ns)" << "\n";
+
+        for (int n : {10, 100, 1000}) {
+            auto measure_med = [&](auto&& fn) -> double {
+                std::vector<uint64_t> times;
+                times.reserve(200);
+                for (int it = 0; it < 250; ++it) {
+                    uint64_t ns = fn();
+                    if (it >= 50) times.push_back(ns);
+                }
+                std::sort(times.begin(), times.end());
+                return static_cast<double>(times[times.size() / 2]);
+            };
+
+            double naive_ns = measure_med([&]() -> uint64_t {
+                OrderBook b;
+                OrderId id = 1;
+                for (int i = 0; i < n; ++i) b.add(make_lim(id++, Side::Sell, 100, 1));
+                auto t0 = std::chrono::steady_clock::now();
+                auto fills = b.add(make_lim(id++, Side::Buy, 100, static_cast<Quantity>(n)));
+                auto t1 = std::chrono::steady_clock::now();
+                if (fills.size() != static_cast<size_t>(n)) std::abort();
+                return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+            });
+
+            FastOrderBook fb;
+            double fast_ns = measure_med([&]() -> uint64_t {
+                fb.reset();
+                OrderId id = 1;
+                for (int i = 0; i < n; ++i) fb.add(make_lim(id++, Side::Sell, 100, 1));
+                auto t0 = std::chrono::steady_clock::now();
+                auto fills = fb.add(make_lim(id++, Side::Buy, 100, static_cast<Quantity>(n)));
+                auto t1 = std::chrono::steady_clock::now();
+                if (fills.size() != static_cast<size_t>(n)) std::abort();
+                return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+            });
+
+            double fast_dummy_ns = measure_med([&]() -> uint64_t {
+                fb.reset();
+                OrderId id = 1;
+                for (int i = 0; i < n; ++i) fb.add(make_lim(id++, Side::Sell, 100, 1));
+                fb.add(make_lim(id++, Side::Sell, 101, 1));
+                auto t0 = std::chrono::steady_clock::now();
+                auto fills = fb.add(make_lim(id++, Side::Buy, 100, static_cast<Quantity>(n)));
+                auto t1 = std::chrono::steady_clock::now();
+                if (fills.size() != static_cast<size_t>(n)) std::abort();
+                return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+            });
+
+            std::cout << std::fixed << std::setprecision(0)
+                      << std::setw(6) << n
+                      << std::setw(16) << naive_ns
+                      << std::setw(16) << fast_ns
+                      << std::setw(18) << fast_dummy_ns
+                      << std::setw(18) << (fast_ns - fast_dummy_ns)
+                      << std::setw(18) << (fast_dummy_ns - naive_ns) << "\n";
+        }
+        return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";
         return 1;

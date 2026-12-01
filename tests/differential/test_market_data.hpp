@@ -86,7 +86,7 @@ inline L2Snapshot ground_truth_l2(const FastOrderBook& book) {
 
     // Bids descending
     for (Price p = MAX_PRICE; p >= MIN_PRICE; --p) {
-        const auto& q = book.bids().queue(p);
+        const auto q = book.bid_queue(p);
         if (q.empty()) continue;
         Quantity total = 0;
         for (OrderId id : q) {
@@ -99,7 +99,7 @@ inline L2Snapshot ground_truth_l2(const FastOrderBook& book) {
     }
     // Asks ascending
     for (Price p = MIN_PRICE; p <= MAX_PRICE; ++p) {
-        const auto& q = book.asks().queue(p);
+        const auto q = book.ask_queue(p);
         if (q.empty()) continue;
         Quantity total = 0;
         for (OrderId id : q) {
@@ -171,7 +171,7 @@ inline std::string check_book_aggregates(const OrderBook& book) {
 inline std::string check_fast_book_aggregates(const FastOrderBook& book) {
     // Bids
     for (Price p = MIN_PRICE; p <= MAX_PRICE; ++p) {
-        const auto& q = book.bids().queue(p);
+        const auto q = book.bid_queue(p);
         Quantity expected = 0;
         for (OrderId id : q) {
             const Order* o = book.pool().get(id);
@@ -188,7 +188,7 @@ inline std::string check_fast_book_aggregates(const FastOrderBook& book) {
     }
     // Asks
     for (Price p = MIN_PRICE; p <= MAX_PRICE; ++p) {
-        const auto& q = book.asks().queue(p);
+        const auto q = book.ask_queue(p);
         Quantity expected = 0;
         for (OrderId id : q) {
             const Order* o = book.pool().get(id);

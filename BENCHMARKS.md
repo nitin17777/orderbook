@@ -155,3 +155,26 @@ All future optimizations (Phase 8+) must be recorded in the following format:
 - **Change:** Configured Release build (`build_release/`), built [latency_histogram.hpp](file:///e:/orderbook/include/orderbook/latency_histogram.hpp) and [latency_bench.cpp](file:///e:/orderbook/benchmarks/latency_bench.cpp) with warmup, core pinning, and `QueryThreadCycleTime`.
 - **Result:** In Release, `FastOrderBook` outperforms `OrderBook` across all 5 simulated profiles (`7.31–12.95 M/s` vs `4.17–9.99 M/s`) and achieves `3,500 ns` p99.9 vs `6,600 ns`. Full `Engine` pipeline runs at `698.5k ops/sec` (`3,443.8` cycles/op, `p50=1200 ns`, `p99=3400 ns`, `max=1.84 ms`).
 - **Explanation:** Release inlining removes `std::deque`/`std::unordered_map` iterator overhead in `FastOrderBook`. Component profiling identifies `EventLog` CRC32C/serialization + `steady_clock` (~79% of Engine cycles) as the primary optimization target for the full pipeline.
+
+### [2026-12-01] Task 8.1 — Fix `FastOrderBook` `LimitMatch` Regression (SlotPool + Intrusive Queues + Active Bitset)
+- **Hypothesis:** Diagnostic profiling (`orderbook_latency --mode match_diag --pin-core 0`) revealed two root causes behind the `BM_LimitMatch_Fast` regression (`10,482 ns` vs `1,020 ns` at `N=10`):
+  1. **O(NUM_LEVELS) Linear Best-Price Scan (`~4.8–6.4 us` fixed cost):** When a level empties and the book has gaps or becomes empty, `update_best_ask_after_removal()` / `update_best_bid_after_removal()` linearly scanned up to `9,900` empty `std::deque` slots.
+  2. **Per-Fill `unordered_map` Pool Lookup & `std::deque` Tombstones:** Every fill in `match()` hashed into `std::unordered_map<OrderId, Order>` (`pool_.get()` + `pool_.erase()`) and popped `std::deque` tombstones.
+- **Baseline (`build_release`, Release `-O3 -DNDEBUG`, 5 repetitions):**
+  - `BM_LimitMatch_Fast/10_median`: `10,482 ns` (`885k/s`) vs `Naive` `1,020 ns` (`10.2M/s`)
+  - `BM_LimitMatch_Fast/100_median`: `13,291 ns` (`7.72M/s`) vs `Naive` `4,911 ns` (`18.3M/s`)
+  - `BM_LimitMatch_Fast/1000_median`: `50,148 ns` (`18.8M/s`) vs `Naive` `36,513 ns` (`29.0M/s`)
+  - `orderbook_latency --mode fast_book --profile Balanced --ops 100000 --pin-core 0`: `3.31 M ops/s`, `651.3 cycles/op`, `p99=1,100 ns`, `p99.9=3,500 ns`, `p99.99=248,300 ns`
+- **Change:** Refactored [fast_book.hpp](file:///e:/orderbook/include/orderbook/fast_book.hpp) and [fast_book.cpp](file:///e:/orderbook/src/fast_book.cpp):
+  1. Replaced `std::unordered_map<OrderId, Order>` + `std::deque<OrderId>` with a dense pre-reserved `OrderPool` (`std::vector<OrderSlot>` + LIFO `free_list_` + `generation`-checked `OrderHandle`).
+  2. Replaced per-level `std::deque` with index-based intrusive doubly-linked lists (`prev`/`next` slot indices) so `cancel()` unlinks in O(1) with zero tombstones and `match()` walks contiguous `slots_[idx]` directly with zero hashing on the read path (`id_to_handle_` kept off the matching hot path).
+  3. Added a 2-level hierarchical bitset (`L1`: 157x `uint64_t`, `L2`: 3x `uint64_t`) with `std::countr_zero`/`std::countl_zero` for O(1) `best_ask`/`best_bid` updates.
+- **Result (`build_release`, identical protocol):**
+  - `BM_LimitMatch_Fast/10_median`: **`1,024 ns`** (**10.2x faster**, parity with `Naive` `983 ns`)
+  - `BM_LimitMatch_Fast/100_median`: **`4,190 ns`** (**3.17x faster**, beats `Naive`)
+  - `BM_LimitMatch_Fast/1000_median`: **`32,860 ns`** (**1.53x faster**, `35.3 M/s`, beats `Naive`)
+  - `BM_SimulatedProfile_Fast`: `Balanced` `12.9 M/s`, `MarketMakerHeavy` `15.9 M/s`, `AggressiveTaker` `10.2 M/s` (+42%), `BurstStress` `13.7 M/s` (**1.98x faster**)
+  - `orderbook_latency --mode fast_book --profile Balanced --ops 100000 --pin-core 0`: **`5.74 M ops/s`** (+73%), **`433.1 cycles/op`** (-33.5%), `p99=600 ns`, `p99.9=1,800 ns` (1.94x tighter), `p99.99=18,800 ns` (13.2x tighter)
+  - Correctness: All 145 Catch2 tests (34,174 assertions) and 50-seed x 5,000-op differential fuzzing (250,000 ops) pass.
+- **Explanation:** Eliminating the O(NUM_LEVELS) empty-level scan via the 2-level bitset removed the ~5–6 us constant floor on `LimitMatch`, while dense slot-index intrusive queues eliminated per-fill hash lookups, deque allocations, and tombstones.
+

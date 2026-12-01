@@ -77,7 +77,7 @@ BookSnapshot snapshot(const FastOrderBook& book) {
 
     // Bids descending: MIN_PRICE to MAX_PRICE
     for (Price p = MAX_PRICE; p >= MIN_PRICE; --p) {
-        const auto& q = book.bids().queue(p);
+        const auto q = book.bid_queue(p);
         if (q.empty()) continue;
 
         LevelSnapshot level;
@@ -95,7 +95,7 @@ BookSnapshot snapshot(const FastOrderBook& book) {
 
     // Asks ascending: MIN_PRICE to MAX_PRICE
     for (Price p = MIN_PRICE; p <= MAX_PRICE; ++p) {
-        const auto& q = book.asks().queue(p);
+        const auto q = book.ask_queue(p);
         if (q.empty()) continue;
 
         LevelSnapshot level;
