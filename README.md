@@ -132,6 +132,22 @@ quit                 # saves log and exits
 
 ---
 
+## One-Command Container Startup
+
+Start the Matching Engine Gateway (`ws://localhost:9001`) and Web Trading Dashboard (`http://localhost:8080`) with persistent WAL and snapshot volumes from a clean checkout:
+
+```bash
+docker compose up --build
+```
+
+To also start the optional PostgreSQL history database (initialized with `docs/history_schema.sql`) and market load simulator:
+
+```bash
+docker compose --profile full up --build
+```
+
+---
+
 ## Design decisions
 
 **Integer prices.** All prices are `int64_t` ticks, never `double`.

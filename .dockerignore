@@ -1,0 +1,10 @@
+build/
+build_release/
+build_profile/
+.git/
+.cache/
+.kilo/
+*.log
+*.bin
+*.snapshots/
+__pycache__/
