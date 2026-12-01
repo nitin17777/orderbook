@@ -260,6 +260,21 @@ All future optimizations (Phase 8+) must be recorded in the following format:
   - Correctness: All 154 Catch2 tests (35,905 assertions) and 50-seed x 5,000-op differential fuzzing (250,000 ops) pass.
 - **Explanation:** Preallocated pools (`OrderPool` + `FlatIdMap`) combined with a reusable `Fill` scratch buffer completely eliminate dynamic memory allocation on the `FastOrderBook` steady-state hot path, tightening `p99` from `1,000 ns` to `600 ns`. Reusing `EventLog` framing buffers eliminated ~611,000 WAL allocations per 100k `Engine` ops.
 
+### [2026-12-01] Task 13.1 — Bounded Lock-Free SPSC Queue (Memory Ordering, Padding, & Cached Indices)
+- **Hypothesis:** Separating producer (`head_`, `cached_tail_`) and consumer (`tail_`, `cached_head_`) onto distinct 64-byte cache lines eliminates false-sharing cache-line bouncing across cores, and caching the opposing index eliminates cross-core atomic `acquire` loads on the common path.
+- **Baseline & Comparison (`orderbook_latency.exe --mode spsc_bench`, 10,000,000 msgs, Core 0 $\rightarrow$ Core 2, Release `-O3 -DNDEBUG`):**
+
+| Variant | Throughput | Latency / msg | Speedup vs Unpadded |
+| :--- | :--- | :--- | :--- |
+| `1. Unpadded + Uncached` | 69.35 M msgs/s | 14.42 ns/msg | 1.00x (baseline) |
+| `2. Padded(64B) + Uncached` | 96.39 M msgs/s | 10.37 ns/msg | **1.39x** (+39%) |
+| **`3. Padded(64B) + CachedIdx`** | **255.11 M msgs/s** | **3.92 ns/msg** | **3.68x** |
+
+- **Change:** Implemented `SpscQueue<T, Capacity, CacheLinePad, CacheRemoteIdx>` in [spsc_queue.hpp](file:///e:/orderbook/include/orderbook/spsc_queue.hpp) using `memory_order_relaxed` for self-index loads and `memory_order_release`/`memory_order_acquire` pairs for cross-thread publication, with `alignas(64)` isolation and cached opposing indices enabled by default.
+- **Result:** Multi-threaded 5,000,000-item stress test ([test_spsc_queue.cpp](file:///e:/orderbook/tests/test_spsc_queue.cpp)) passed with zero lost, duplicated, or reordered items; all **156 Catch2 test cases (36,010 assertions)** pass.
+- **Explanation:** Without `alignas(64)` padding, `head_` and `tail_` share one 64B cache line, causing continuous MESI invalidations between Core 0 and Core 2. Adding `alignas(64)` removes write-invalidation traffic (`+39%`), and caching the opposing index locally reduces cross-core cache-line reads from once per message to once per ring wrap/batch, achieving **255.11 M msgs/s (`3.92 ns/msg`)**. *(Note: `-fsanitize=thread` is unsupported on MinGW-w64 Windows; verified with 5M-item multi-core stress testing + XOR checksums.)*
+
+
 
 
 

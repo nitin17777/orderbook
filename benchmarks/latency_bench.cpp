@@ -18,6 +18,7 @@
 #include "orderbook/fast_book.hpp"
 #include "orderbook/latency_histogram.hpp"
 #include "orderbook/market_simulator.hpp"
+#include "orderbook/spsc_queue.hpp"
 
 #include <chrono>
 #include <cstdint>
@@ -25,6 +26,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace orderbook;
@@ -553,6 +555,67 @@ int main(int argc, char* argv[]) {
         std::cout << "  Cycles/sweep : " << (static_cast<double>(sweep_cyc) / 200.0) << "\n";
         std::cout << "  p50=" << sweep_ns[100] << " ns  p90=" << sweep_ns[180]
                   << " ns  p99=" << sweep_ns[198] << " ns\n";
+        return 0;
+    } else if (cfg.mode == "spsc_bench") {
+        // Task 13.1: Empirical study of false sharing & cached opposing index
+        constexpr uint64_t N = 10'000'000;
+
+        auto run_variant = [&](const char* label, auto& q) {
+            std::atomic<bool> go{false};
+            std::atomic<uint64_t> checksum{0};
+
+            std::thread prod([&]() {
+                pin_thread_to_core(0);
+                while (!go.load(std::memory_order_acquire)) {}
+                for (uint64_t i = 1; i <= N; ++i) {
+                    while (!q.try_push(i)) {}
+                }
+            });
+
+            std::thread cons([&]() {
+                pin_thread_to_core(2);
+                while (!go.load(std::memory_order_acquire)) {}
+                uint64_t sum = 0;
+                uint64_t val = 0;
+                for (uint64_t i = 1; i <= N; ++i) {
+                    while (!q.try_pop(val)) {}
+                    sum += val;
+                }
+                checksum.store(sum, std::memory_order_relaxed);
+            });
+
+            auto t0 = std::chrono::steady_clock::now();
+            go.store(true, std::memory_order_release);
+            prod.join();
+            cons.join();
+            auto t1 = std::chrono::steady_clock::now();
+
+            double ns = static_cast<double>(
+                std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+            double mops = (static_cast<double>(N) / (ns / 1e9)) / 1e6;
+            double ns_per_msg = ns / static_cast<double>(N);
+
+            if (checksum.load() != (N * (N + 1)) / 2) std::abort();
+
+            std::cout << "  " << std::left << std::setw(32) << label
+                      << std::fixed << std::setprecision(2)
+                      << std::setw(8) << mops << " M msgs/s  ("
+                      << std::setw(6) << ns_per_msg << " ns/msg)\n";
+        };
+
+        std::cout << "=== SPSC Queue Empirical False-Sharing Benchmark (10M msgs, Core 0 -> Core 2) ===\n";
+        {
+            SpscQueue<uint64_t, 4096, false, false> q1;
+            run_variant("1. Unpadded + Uncached", q1);
+        }
+        {
+            SpscQueue<uint64_t, 4096, true, false> q2;
+            run_variant("2. Padded(64B) + Uncached", q2);
+        }
+        {
+            SpscQueue<uint64_t, 4096, true, true> q3;
+            run_variant("3. Padded(64B) + CachedIdx", q3);
+        }
         return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";
