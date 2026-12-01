@@ -196,4 +196,26 @@ All future optimizations (Phase 8+) must be recorded in the following format:
 - **Change & Decision:** Kept the **2-Level Hierarchical Bitset** (`L1` 157 words + `L2` 3 words) in [fast_book.hpp](file:///e:/orderbook/include/orderbook/fast_book.hpp).
 - **Explanation:** On dense books, both 1L and 2L bitsets hit the exact same single-word `l1_[w1] & mask` fast path in 0–1 cycles (zero penalty for having L2). On sparse and one-sided books, 1L still loops over up to 157 words (124 cycles), whereas 2L skips empty 64-word blocks in a single 3-word L2 check (2–4 cycles), making `best_bid`/`best_ask` updates $O(1)$ regardless of book sparsity.
 
+### [2026-12-01] Task 8.3 — Memory Layout, Alignment, AoS vs SoA, & False-Sharing Audit
+- **Struct Layout & Alignment Inspection (`orderbook_latency.exe --mode layout_bench`):**
+  - `Order`: **64 B** (`align=8`) — 56B 8-byte fields + 4B enums + 4B `reserved[4]` (exact 1 cache line).
+  - `OrderSlot` (AoS): **80 B** (`align=8`) — 64B `Order` + 12B (`prev`, `next`, `generation`) + 1B `occupied` + 3B tail pad.
+  - `PriceLevelArray::LevelHead`: **16 B** (`align=8`) — `head` (4B) + `tail` (4B) + `qty` (8B); 4 level heads fit per 64B cache line (`10,000 * 16B = 160 KB`, fits inside L2).
+  - `Fill`: **32 B** (`align=8`) — 2 fills per 64B cache line.
+  - `EventHeader`: **24 B**, `Event` union: **56 B** (`align=8`), `Command`: **72 B** (`align=8`).
+- **Hypothesis (AoS vs SoA Experiment):** Splitting `OrderSlot` (80B AoS, where 4/5 `Order`s straddle 2 cache lines) into SoA (`std::vector<Order>` 64B aligned per element + `std::vector<SlotMeta>` 16B) might reduce cache-line splits during `Order` reads and pack 4 `SlotMeta`s per cache line.
+- **Baseline (AoS 80B `OrderSlot`, `build_release`, `--pin-core 0`):**
+  - `DeepBook` (100k ops, 43,098 resting): `2.6 M ops/s`, **`831.2 cycles/op`**, `p99=1,000 ns`, `p99.9=6,000 ns`
+  - `2,000-Order Sweep` (200 trials): **`176,380.9 cycles/sweep`**, `p50=62,300 ns`, `p90=89,600 ns`, `p99=568,500 ns`
+  - `Balanced` (100k ops): **`5.74 M ops/s`**, **`433.1 cycles/op`**, `p50=100 ns`, `p99=600 ns`
+- **Change Tested (Reverted):** Split `OrderPool` into `std::vector<Order>` (64B) + `std::vector<SlotMeta>` (16B).
+- **Result (SoA Negative Result — Reverted):**
+  - `DeepBook`: `2.4 M ops/s`, **`938.3 cycles/op`** (**+12.9% slower**), `p99=1,200 ns`, `p99.9=10,700 ns`
+  - `2,000-Order Sweep`: **`214,454.5 cycles/sweep`** (**+21.6% slower**), `p50=68,200 ns`, `p99=682,700 ns`
+  - `Balanced`: **`0.90 M ops/s`**, **`1,098.7 cycles/op`** (**2.5x slower**), `p50=200 ns`, `p99=2,000 ns`
+- **Explanation:** In `match()`, `cancel()`, `modify()`, and `rest()`, every operation accesses **both** `Order` fields (`id`, `user_id`, `quantity`, `filled`, `status`) **and** intrusive link metadata (`prev`, `next`, `generation`, `occupied`). Splitting them into two separate vectors doubled the number of independent memory streams / cache-line misses per random slot lookup and doubled vector growth checks. Keeping **AoS `OrderSlot` (80B)** co-locates `Order` and its intrusive links in one contiguous fetch and was kept as the winner.
+- **False-Sharing Audit (Ahead of Milestone 5 Concurrency):**
+  - Single-writer `FastOrderBook` / `PriceLevelArray` / `Engine` are safe when pinned to one matching thread, **but** adjacent sharded `Engine` instances or SPSC ring-buffer producer/consumer indices (`write_idx_` vs `read_idx_`) will suffer 64B cache-line bouncing unless separated with `alignas(64)`. Milestone 5 concurrent queues and shard state must enforce `alignas(64)` isolation between producer-owned and consumer-owned fields.
+
+
 

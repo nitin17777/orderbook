@@ -483,6 +483,77 @@ int main(int argc, char* argv[]) {
         }, 100, 10);
 
         return 0;
+    } else if (cfg.mode == "layout_bench") {
+        // Task 8.3: Inspect sizes/alignment and measure cache-heavy workloads
+        std::cout << "=== Core Struct Layout & Alignment ===\n";
+        std::cout << "  sizeof(Order)                     = " << sizeof(Order) << " B  (align=" << alignof(Order) << ")\n";
+        std::cout << "  sizeof(OrderSlot)                 = " << sizeof(OrderSlot) << " B  (align=" << alignof(OrderSlot) << ")\n";
+        std::cout << "  sizeof(PriceLevelArray::LevelHead)= " << sizeof(PriceLevelArray::LevelHead) << " B  (align=" << alignof(PriceLevelArray::LevelHead) << ")\n";
+        std::cout << "  sizeof(Fill)                      = " << sizeof(Fill) << " B  (align=" << alignof(Fill) << ")\n";
+        std::cout << "  sizeof(EventHeader)               = " << sizeof(EventHeader) << " B  (align=" << alignof(EventHeader) << ")\n";
+        std::cout << "  sizeof(Event)                     = " << sizeof(Event) << " B  (align=" << alignof(Event) << ")\n";
+        std::cout << "  sizeof(Command)                   = " << sizeof(Command) << " B  (align=" << alignof(Command) << ")\n\n";
+
+        // 1. DeepBook 100k workload (large resting queue exceeding L1D)
+        MarketSimulator sim_deep(cfg.seed, WorkloadProfile::deep_book());
+        auto deep_cmds = sim_deep.generate(cfg.warmup + cfg.ops);
+        FastOrderBook fb;
+        LatencyHistogram th, lh, mh, ch, mdh;
+        uint64_t el_ns = 0, cyc = 0;
+        run_measured_loop(deep_cmds, cfg.warmup, 0.0,
+            [&](const SimCommand& cmd) {
+                if (cmd.kind == SimCommandKind::LimitOrder || cmd.kind == SimCommandKind::MarketOrder) {
+                    fb.add(cmd.to_order());
+                } else if (cmd.kind == SimCommandKind::CancelOrder) {
+                    fb.cancel(cmd.id);
+                } else if (cmd.kind == SimCommandKind::ModifyOrder) {
+                    fb.modify(cmd.id, cmd.price, cmd.quantity, cmd.timestamp);
+                }
+            },
+            th, lh, mh, ch, mdh, el_ns, cyc);
+
+        std::cout << "=== Cache-Heavy DeepBook (n=" << cfg.ops << ", resting=" << fb.order_count() << ") ===\n";
+        std::cout << std::fixed << std::setprecision(1);
+        std::cout << "  Throughput   : " << (static_cast<double>(cfg.ops) / (static_cast<double>(el_ns) / 1e9)) / 1e6 << " M ops/s\n";
+        std::cout << "  Cycles/op    : " << (static_cast<double>(cyc) / static_cast<double>(cfg.ops)) << "\n";
+        std::cout << "  p50=" << th.percentile(50.0) << " ns  p90=" << th.percentile(90.0)
+                  << " ns  p99=" << th.percentile(99.0) << " ns  p99.9=" << th.percentile(99.9)
+                  << " ns  max=" << th.max() << " ns\n\n";
+
+        // 2. Large Sweep (2,000 makers across 200 levels) — stresses OrderSlot traversal
+        auto make_lim = [](OrderId id, Side s, Price p, Quantity q) {
+            Order o{};
+            o.id = id; o.side = s; o.type = OrderType::Limit;
+            o.status = OrderStatus::Accepted;
+            o.price = p; o.quantity = q; o.filled = 0; o.timestamp = id;
+            return o;
+        };
+        std::vector<uint64_t> sweep_ns;
+        sweep_ns.reserve(200);
+        uint64_t sweep_cyc = 0;
+        for (int it = 0; it < 250; ++it) {
+            fb.reset();
+            for (int i = 0; i < 2000; ++i) {
+                fb.add(make_lim(i + 1, Side::Sell, 5000 + (i / 10), 1));
+            }
+            const uint64_t c0 = read_thread_cycles();
+            const auto t0 = std::chrono::steady_clock::now();
+            auto fills = fb.add(make_lim(999999, Side::Buy, 5300, 2000));
+            const auto t1 = std::chrono::steady_clock::now();
+            const uint64_t c1 = read_thread_cycles();
+            if (fills.size() != 2000) std::abort();
+            if (it >= 50) {
+                sweep_ns.push_back(static_cast<uint64_t>(
+                    std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()));
+                sweep_cyc += (c1 - c0);
+            }
+        }
+        std::sort(sweep_ns.begin(), sweep_ns.end());
+        std::cout << "=== 2,000-Order Sweep (200 trials) ===\n";
+        std::cout << "  Cycles/sweep : " << (static_cast<double>(sweep_cyc) / 200.0) << "\n";
+        std::cout << "  p50=" << sweep_ns[100] << " ns  p90=" << sweep_ns[180]
+                  << " ns  p99=" << sweep_ns[198] << " ns\n";
+        return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";
         return 1;
