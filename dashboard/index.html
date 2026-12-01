@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderBook Exchange — Live Trading Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>OrderBook Exchange</span>
+      <span id="connStatus" class="status-pill status-disconnected">DISCONNECTED</span>
+      <span id="authStatus" class="status-pill status-disconnected">UNAUTHENTICATED</span>
+    </div>
+
+    <div class="bbo-strip">
+      <div class="bbo-item"><span class="bbo-label">Best Bid</span><span id="bboBid" class="bid-text">—</span></div>
+      <div class="bbo-item"><span class="bbo-label">Best Ask</span><span id="bboAsk" class="ask-text">—</span></div>
+      <div class="bbo-item"><span class="bbo-label">Spread</span><span id="bboSpread">—</span></div>
+      <div class="bbo-item"><span class="bbo-label">Mid</span><span id="bboMid">—</span></div>
+    </div>
+
+    <div class="conn-controls">
+      <input id="wsUrl" type="text" value="ws://127.0.0.1:9001" style="width: 170px" />
+      <select id="authToken" title="Session Auth Token">
+        <option value="tok-100">tok-100 (User 100)</option>
+        <option value="tok-200">tok-200 (User 200)</option>
+        <option value="tok-1">tok-1 (User 1)</option>
+        <option value="tok-2">tok-2 (User 2)</option>
+        <option value="">Public Only (No Auth)</option>
+      </select>
+      <button id="btnConnect" class="btn-primary">Connect</button>
+      <button id="btnSimDrop" class="btn-warn" title="Drop WebSocket to test auto-reconnect & snapshot resync">Simulate Drop</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- L2 Depth Visualization -->
+    <section class="panel depth-panel">
+      <div class="panel-header">
+        <span>L2 Order Book Depth</span>
+        <span id="depthSeq" style="font-family: var(--font-mono); color: var(--text-muted)">seq 0</span>
+      </div>
+      <div class="depth-header-row">
+        <span>Price</span>
+        <span style="text-align:right">Size</span>
+        <span style="text-align:right">Cumul</span>
+      </div>
+      <div class="panel-body" style="padding: 4px 0">
+        <div id="asksList"></div>
+        <div class="spread-divider">
+          <span id="spreadDividerText">Spread: —</span>
+        </div>
+        <div id="bidsList"></div>
+      </div>
+    </section>
+
+    <!-- Order Entry -->
+    <section class="panel order-panel">
+      <div class="panel-header">
+        <span>Order Entry</span>
+      </div>
+      <div class="panel-body">
+        <div class="side-tabs">
+          <button id="tabBuy" class="side-tab active-buy" type="button">BUY</button>
+          <button id="tabSell" class="side-tab" type="button">SELL</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="orderType">Order Type</label>
+            <select id="orderType">
+              <option value="limit">Limit</option>
+              <option value="market">Market</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="orderTif">Time In Force</label>
+            <select id="orderTif">
+              <option value="gtc">GTC</option>
+              <option value="ioc">IOC</option>
+              <option value="fok">FOK</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="orderPrice">Price</label>
+            <input id="orderPrice" type="number" value="100" min="1" />
+          </div>
+          <div class="form-field">
+            <label for="orderQty">Quantity</label>
+            <input id="orderQty" type="number" value="10" min="1" />
+          </div>
+        </div>
+        <button id="btnSubmitOrder" class="btn-bid" style="width: 100%; padding: 10px" type="button">
+          Place Buy Order
+        </button>
+
+        <div class="log-box" id="eventLog"></div>
+      </div>
+    </section>
+
+    <!-- Recent Trades -->
+    <section class="panel trades-panel">
+      <div class="panel-header"><span>Recent Trades</span></div>
+      <div class="panel-body" style="padding: 0">
+        <table class="table-clean">
+          <thead>
+            <tr><th>Price</th><th>Qty</th><th>Side</th><th>Seq</th></tr>
+          </thead>
+          <tbody id="tradesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Open Orders -->
+    <section class="panel orders-panel">
+      <div class="panel-header"><span>Open Orders</span></div>
+      <div class="panel-body" style="padding: 0">
+        <table class="table-clean">
+          <thead>
+            <tr><th>Order ID</th><th>Side</th><th>Price</th><th>Remaining</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="openOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
