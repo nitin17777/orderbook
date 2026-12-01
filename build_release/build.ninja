@@ -193,6 +193,13 @@ build CMakeFiles/orderbook_tests.dir/tests/test_sharded_exchange.cpp.obj: CXX_CO
   OBJECT_DIR = CMakeFiles\orderbook_tests.dir
   OBJECT_FILE_DIR = CMakeFiles\orderbook_tests.dir\tests
 
+build CMakeFiles/orderbook_tests.dir/tests/test_fault_injection.cpp.obj: CXX_COMPILER__orderbook_tests_unscanned_Release E$:/orderbook/tests/test_fault_injection.cpp || cmake_object_order_depends_target_orderbook_tests
+  DEP_FILE = CMakeFiles\orderbook_tests.dir\tests\test_fault_injection.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
+  INCLUDES = -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes
+  OBJECT_DIR = CMakeFiles\orderbook_tests.dir
+  OBJECT_FILE_DIR = CMakeFiles\orderbook_tests.dir\tests
+
 build CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj: CXX_COMPILER__orderbook_tests_unscanned_Release E$:/orderbook/tests/differential/test_snapshot.cpp || cmake_object_order_depends_target_orderbook_tests
   DEP_FILE = CMakeFiles\orderbook_tests.dir\tests\differential\test_snapshot.cpp.obj.d
   FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
@@ -222,7 +229,7 @@ build CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj
 #############################################
 # Link the executable orderbook_tests.exe
 
-build orderbook_tests.exe: CXX_EXECUTABLE_LINKER__orderbook_tests_Release CMakeFiles/orderbook_tests.dir/tests/test_order.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_snapshot_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_latency_histogram.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_history_store.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_spsc_queue.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_pipeline_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_sharded_exchange.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_differential.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj | liborderbook_lib.a _deps/catch2-build/src/libCatch2Main.a _deps/catch2-build/src/libCatch2.a || _deps/catch2-build/src/libCatch2.a _deps/catch2-build/src/libCatch2Main.a liborderbook_lib.a
+build orderbook_tests.exe: CXX_EXECUTABLE_LINKER__orderbook_tests_Release CMakeFiles/orderbook_tests.dir/tests/test_order.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_snapshot_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_latency_histogram.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_history_store.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_spsc_queue.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_pipeline_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_sharded_exchange.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_fault_injection.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_differential.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj | liborderbook_lib.a _deps/catch2-build/src/libCatch2Main.a _deps/catch2-build/src/libCatch2.a || _deps/catch2-build/src/libCatch2.a _deps/catch2-build/src/libCatch2Main.a liborderbook_lib.a
   FLAGS = -O3 -DNDEBUG
   LINK_LIBRARIES = liborderbook_lib.a  _deps/catch2-build/src/libCatch2Main.a  _deps/catch2-build/src/libCatch2.a  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\orderbook_tests.dir
@@ -409,6 +416,40 @@ build orderbook_cli.exe: CXX_EXECUTABLE_LINKER__orderbook_cli_Release CMakeFiles
   TARGET_FILE = orderbook_cli.exe
   TARGET_IMPLIB = liborderbook_cli.dll.a
   TARGET_PDB = orderbook_cli.exe.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target orderbook_crash_worker
+
+
+#############################################
+# Order-only phony target for orderbook_crash_worker
+
+build cmake_object_order_depends_target_orderbook_crash_worker: phony || cmake_object_order_depends_target_orderbook_lib
+
+build CMakeFiles/orderbook_crash_worker.dir/tests/crash_worker.cpp.obj: CXX_COMPILER__orderbook_crash_worker_unscanned_Release E$:/orderbook/tests/crash_worker.cpp || cmake_object_order_depends_target_orderbook_crash_worker
+  DEP_FILE = CMakeFiles\orderbook_crash_worker.dir\tests\crash_worker.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
+  INCLUDES = -IE:/orderbook/include
+  OBJECT_DIR = CMakeFiles\orderbook_crash_worker.dir
+  OBJECT_FILE_DIR = CMakeFiles\orderbook_crash_worker.dir\tests
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target orderbook_crash_worker
+
+
+#############################################
+# Link the executable orderbook_crash_worker.exe
+
+build orderbook_crash_worker.exe: CXX_EXECUTABLE_LINKER__orderbook_crash_worker_Release CMakeFiles/orderbook_crash_worker.dir/tests/crash_worker.cpp.obj | liborderbook_lib.a || liborderbook_lib.a
+  FLAGS = -O3 -DNDEBUG
+  LINK_LIBRARIES = liborderbook_lib.a  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
+  OBJECT_DIR = CMakeFiles\orderbook_crash_worker.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  TARGET_FILE = orderbook_crash_worker.exe
+  TARGET_IMPLIB = liborderbook_crash_worker.dll.a
+  TARGET_PDB = orderbook_crash_worker.exe.dbg
 
 # =============================================================================
 # Object build statements for EXECUTABLE target orderbook_gateway
@@ -1865,6 +1906,8 @@ build orderbook_bench: phony orderbook_bench.exe
 
 build orderbook_cli: phony orderbook_cli.exe
 
+build orderbook_crash_worker: phony orderbook_crash_worker.exe
+
 build orderbook_fuzz: phony orderbook_fuzz.exe
 
 build orderbook_gateway: phony orderbook_gateway.exe
@@ -1885,7 +1928,7 @@ build orderbook_tests: phony orderbook_tests.exe
 #############################################
 # Folder: E:/orderbook/build_release
 
-build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_alloc_prof.exe orderbook_cli.exe orderbook_gateway.exe orderbook_pipeline_prof.exe _deps/catch2-build/all _deps/benchmark-build/all
+build all: phony liborderbook_lib.a orderbook_tests.exe orderbook_fuzz.exe orderbook_bench.exe orderbook_latency.exe orderbook_alloc_prof.exe orderbook_cli.exe orderbook_crash_worker.exe orderbook_gateway.exe orderbook_pipeline_prof.exe _deps/catch2-build/all _deps/benchmark-build/all
 
 # =============================================================================
 

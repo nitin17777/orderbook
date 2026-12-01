@@ -542,6 +542,10 @@ public:
     // Set batch size for DurabilityPolicy::BatchSync
     void set_batch_size(size_t n) { batch_size_ = n > 0 ? n : 1; }
 
+    // Deterministic fault-injection hook: simulate ENOSPC once total bytes exceed limit
+    void set_write_byte_limit(size_t max_bytes) noexcept { max_bytes_limit_ = max_bytes; }
+    size_t bytes_written() const noexcept { return bytes_written_total_; }
+
     // ── Append Command (for Engine state machine replication WAL) ────────────
     void append(const Command& cmd) {
         scratch_payload_.clear();
@@ -574,7 +578,8 @@ public:
             throw std::runtime_error("Unknown command type in EventLog::append");
         }
 
-        append_raw(msg_type, next_seq_++, payload.data(), payload.size());
+        append_raw(msg_type, next_seq_, payload.data(), payload.size());
+        ++next_seq_;
     }
 
     // ── Append Event (for downstream consumers and audit logging) ───────────
@@ -652,6 +657,9 @@ public:
             throw std::runtime_error("EventLog: payload size exceeds maximum limit");
 
         const size_t frame_size = RECORD_OVERHEAD + payload_len;
+        if (bytes_written_total_ + frame_size > max_bytes_limit_) {
+            throw std::runtime_error("EventLog: simulated disk full (ENOSPC)");
+        }
         scratch_frame_.clear();
         if (scratch_frame_.capacity() < frame_size) {
             scratch_frame_.reserve(frame_size);
@@ -678,6 +686,7 @@ public:
         if (buffer_.size() + frame.size() > buffer_capacity_) {
             flush_internal_buffer();
         }
+        bytes_written_total_ += frame.size();
 
         if (frame.size() >= buffer_capacity_) {
             // Write directly to file
@@ -941,6 +950,8 @@ private:
     std::vector<uint8_t> buffer_;
     std::vector<uint8_t> scratch_payload_;
     std::vector<uint8_t> scratch_frame_;
+    size_t               bytes_written_total_{0};
+    size_t               max_bytes_limit_{std::numeric_limits<size_t>::max()};
 };
 
 static_assert(EventSink<EventLog>, "EventLog must satisfy EventSink concept");

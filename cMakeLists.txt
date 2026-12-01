@@ -61,6 +61,7 @@ add_executable(orderbook_tests
   tests/test_spsc_queue.cpp
   tests/test_pipeline_engine.cpp
   tests/test_sharded_exchange.cpp
+  tests/test_fault_injection.cpp
   tests/differential/test_snapshot.cpp
   tests/differential/test_differential.cpp
   tests/differential/test_market_data.cpp
@@ -97,6 +98,11 @@ add_executable(orderbook_cli
   src/main.cpp
 )
 target_link_libraries(orderbook_cli PRIVATE orderbook_lib)
+
+add_executable(orderbook_crash_worker
+  tests/crash_worker.cpp
+)
+target_link_libraries(orderbook_crash_worker PRIVATE orderbook_lib)
 
 # ── Gateway (Task 4.2) ────────────────────────────────────────────────────────
 # Requires Boost (headers: Asio + Beast) and nlohmann/json.

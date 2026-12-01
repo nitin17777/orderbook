@@ -103,6 +103,12 @@
 },
 {
   "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_fault_injection.cpp.obj -c E:\\orderbook\\tests\\test_fault_injection.cpp",
+  "file": "E:\\orderbook\\tests\\test_fault_injection.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_fault_injection.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
   "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj -c E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
   "file": "E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
   "output": "CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj"
@@ -154,6 +160,12 @@
   "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj -c E:\\orderbook\\src\\main.cpp",
   "file": "E:\\orderbook\\src\\main.cpp",
   "output": "CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_crash_worker.dir\\tests\\crash_worker.cpp.obj -c E:\\orderbook\\tests\\crash_worker.cpp",
+  "file": "E:\\orderbook\\tests\\crash_worker.cpp",
+  "output": "CMakeFiles\\orderbook_crash_worker.dir\\tests\\crash_worker.cpp.obj"
 },
 {
   "directory": "E:/orderbook/build_release",
