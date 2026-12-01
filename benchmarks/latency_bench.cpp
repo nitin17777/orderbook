@@ -17,7 +17,9 @@
 #include "orderbook/engine.hpp"
 #include "orderbook/fast_book.hpp"
 #include "orderbook/latency_histogram.hpp"
+#include "orderbook/market_data.hpp"
 #include "orderbook/market_simulator.hpp"
+#include "orderbook/pipeline_engine.hpp"
 #include "orderbook/spsc_queue.hpp"
 
 #include <chrono>
@@ -616,6 +618,100 @@ int main(int argc, char* argv[]) {
             SpscQueue<uint64_t, 4096, true, true> q3;
             run_variant("3. Padded(64B) + CachedIdx", q3);
         }
+        return 0;
+    } else if (cfg.mode == "pipeline_thread_bench") {
+        // Task 13.2: Compare M1 Single-Threaded Engine+Publisher vs 3-Stage PipelineEngine
+        MarketSimulator sim(cfg.seed, WorkloadProfile::from_name(cfg.profile));
+        auto cmds = sim.generate(cfg.warmup + cfg.ops);
+
+        std::cout << "=== M1 Single-Threaded vs 3-Thread PipelineEngine (" << cfg.profile
+                  << ", ops=" << cfg.ops << ") ===\n";
+
+        // 1. M1 Single-Threaded (Engine + MarketDataFeed on Core 0)
+        {
+            const std::string log_path = "tmp_pipe_m1.log";
+            std::filesystem::remove(log_path);
+            {
+                Engine eng(log_path, DurabilityPolicy::Buffered);
+                MarketDataFeed feed;
+                LatencyHistogram hist;
+                hist.reserve(cfg.ops);
+
+                auto sink = [&](const Event& ev) {
+                    feed.process(ev, [](const PublicTrade&) {}, [](const BBO&) {}, [](const L2Update&) {});
+                };
+
+                for (size_t i = 0; i < cfg.warmup; ++i) {
+                    const auto& c = cmds[i];
+                    if (c.kind == SimCommandKind::LimitOrder || c.kind == SimCommandKind::MarketOrder) eng.add(c.to_order(), sink);
+                    else if (c.kind == SimCommandKind::CancelOrder) eng.cancel(c.id, c.user_id, c.timestamp, sink);
+                    else eng.modify(c.id, c.price, c.quantity, c.user_id, c.timestamp, sink);
+                }
+
+                auto t0 = std::chrono::steady_clock::now();
+                for (size_t i = cfg.warmup; i < cmds.size(); ++i) {
+                    auto op0 = std::chrono::steady_clock::now();
+                    const auto& c = cmds[i];
+                    if (c.kind == SimCommandKind::LimitOrder || c.kind == SimCommandKind::MarketOrder) eng.add(c.to_order(), sink);
+                    else if (c.kind == SimCommandKind::CancelOrder) eng.cancel(c.id, c.user_id, c.timestamp, sink);
+                    else eng.modify(c.id, c.price, c.quantity, c.user_id, c.timestamp, sink);
+                    auto op1 = std::chrono::steady_clock::now();
+                    hist.record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(op1 - op0).count()));
+                }
+                auto t1 = std::chrono::steady_clock::now();
+                double sec = static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) / 1e9;
+                std::cout << std::fixed << std::setprecision(1)
+                          << "  M1 Single-Thread (Core 0)         : "
+                          << (cfg.ops / sec) / 1e6 << " M ops/s  (" << static_cast<uint64_t>(cfg.ops / sec) << " ops/s)"
+                          << "  p50=" << hist.percentile(50.0) << "ns p99=" << hist.percentile(99.0)
+                          << "ns p99.9=" << hist.percentile(99.9) << "ns\n";
+            }
+            std::filesystem::remove(log_path);
+        }
+
+        // 2 & 3. 3-Thread PipelineEngine (Core 0 -> Core 1 -> Core 2)
+        auto run_pipe = [&](const char* label, WaitStrategy ws) {
+            const std::string log_path = "tmp_pipe_mt_bench.log";
+            std::filesystem::remove(log_path);
+            {
+                MarketDataFeed feed;
+                std::atomic<uint64_t> pub_count{0};
+                PipelineEngine pipe(
+                    log_path,
+                    DurabilityPolicy::Buffered,
+                    [&](const Event& ev) {
+                        feed.process(ev, [](const PublicTrade&) {}, [](const BBO&) {}, [](const L2Update&) {});
+                        pub_count.fetch_add(1, std::memory_order_relaxed);
+                    },
+                    ws, 1, 2);
+
+                for (size_t i = 0; i < cfg.warmup; ++i) {
+                    const auto& c = cmds[i];
+                    if (c.kind == SimCommandKind::LimitOrder || c.kind == SimCommandKind::MarketOrder) pipe.submit_add(c.to_order());
+                    else if (c.kind == SimCommandKind::CancelOrder) pipe.submit_cancel(c.id, c.user_id, c.timestamp);
+                    else pipe.submit_modify(c.id, c.price, c.quantity, c.user_id, c.timestamp);
+                }
+
+                auto t0 = std::chrono::steady_clock::now();
+                for (size_t i = cfg.warmup; i < cmds.size(); ++i) {
+                    const auto& c = cmds[i];
+                    if (c.kind == SimCommandKind::LimitOrder || c.kind == SimCommandKind::MarketOrder) pipe.submit_add(c.to_order());
+                    else if (c.kind == SimCommandKind::CancelOrder) pipe.submit_cancel(c.id, c.user_id, c.timestamp);
+                    else pipe.submit_modify(c.id, c.price, c.quantity, c.user_id, c.timestamp);
+                }
+                pipe.stop();
+                auto t1 = std::chrono::steady_clock::now();
+                double sec = static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) / 1e9;
+                std::cout << std::fixed << std::setprecision(1)
+                          << "  " << std::left << std::setw(34) << label << ": "
+                          << (cfg.ops / sec) / 1e6 << " M ops/s  (" << static_cast<uint64_t>(cfg.ops / sec) << " ops/s)"
+                          << "  (events=" << pub_count.load() << ")\n";
+            }
+            std::filesystem::remove(log_path);
+        };
+
+        run_pipe("3-Thread Pipeline (BusySpin)", WaitStrategy::BusySpin);
+        run_pipe("3-Thread Pipeline (AdaptiveYield)", WaitStrategy::AdaptiveYield);
         return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";

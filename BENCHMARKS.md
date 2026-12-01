@@ -274,6 +274,23 @@ All future optimizations (Phase 8+) must be recorded in the following format:
 - **Result:** Multi-threaded 5,000,000-item stress test ([test_spsc_queue.cpp](file:///e:/orderbook/tests/test_spsc_queue.cpp)) passed with zero lost, duplicated, or reordered items; all **156 Catch2 test cases (36,010 assertions)** pass.
 - **Explanation:** Without `alignas(64)` padding, `head_` and `tail_` share one 64B cache line, causing continuous MESI invalidations between Core 0 and Core 2. Adding `alignas(64)` removes write-invalidation traffic (`+39%`), and caching the opposing index locally reduces cross-core cache-line reads from once per message to once per ring wrap/batch, achieving **255.11 M msgs/s (`3.92 ns/msg`)**. *(Note: `-fsanitize=thread` is unsupported on MinGW-w64 Windows; verified with 5M-item multi-core stress testing + XOR checksums.)*
 
+### [2026-12-01] Task 13.2 — Engine Thread Isolation & Core Affinity (M1 Single-Threaded vs 3-Stage Pipeline)
+- **Hypothesis:** Decoupling Gateway/Producer (Core 0) $\rightarrow$ `Engine` (Core 1) $\rightarrow$ `MarketDataFeed`/Publisher (Core 2) via lock-free `SpscQueue`s overlaps matching/WAL work with downstream market-data publishing, improving throughput while preserving byte-identical event streams.
+- **Baseline & Comparison (`orderbook_latency.exe --mode pipeline_thread_bench`, `Balanced`, `n=100,000`, Release `-O3 -DNDEBUG`):**
+
+| Architecture | Throughput | Speedup vs M1 | Notes |
+| :--- | :--- | :--- | :--- |
+| `M1 Single-Thread (Core 0)` | 589,349 ops/s | 1.00x | `p50=900 ns`, `p99=6,100 ns`, `p99.9=82,600 ns` |
+| `3-Thread Pipeline (BusySpin)` | 552,303 ops/s | 0.94x (-6.3%) | Core 0 & Core 1 are SMT siblings; spin-wait contends for execution units |
+| **`3-Thread Pipeline (AdaptiveYield)`** | **785,707 ops/s** | **1.33x (+33.3%)** | `154,555` events published concurrently on Core 2 |
+
+- **Change:** Implemented `PipelineEngine` ([pipeline_engine.hpp](file:///e:/orderbook/include/orderbook/pipeline_engine.hpp)) with dedicated pinned Engine and Publisher threads connected by `SpscQueue`, supporting `WaitStrategy::BusySpin` and `WaitStrategy::AdaptiveYield`.
+- **Result:**
+  - Determinism: [test_pipeline_engine.cpp](file:///e:/orderbook/tests/test_pipeline_engine.cpp) verified **byte-identical `Event` streams** (`memcmp == 0` for every event across 3,000 commands) and identical `state_hash()` vs M1 single-threaded `Engine`; all **157 Catch2 tests (40,198 assertions)** pass.
+  - Performance: `AdaptiveYield` improved throughput by **+33.3%** (`785.7k ops/s` vs `589.3k ops/s`), while `BusySpin` regressed `-6.3%` when pinned to SMT siblings (Core 0 / Core 1).
+- **Explanation:** Pipelining `Engine` + WAL away from `MarketDataFeed` publishing yields real multi-core overlap (+33.3% throughput). However, on SMT CPUs where logical cores `0` and `1` share physical execution resources, `BusySpin` burns sibling execution slots, making `AdaptiveYield` (or pinning across distinct physical cores `0, 2, 4`) the superior default.
+
+
 
 
 
