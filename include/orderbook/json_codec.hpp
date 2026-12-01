@@ -35,7 +35,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -129,6 +128,7 @@ inline std::string reject_code(RejectReason r) {
         case RejectReason::InvalidSide:            return "INVALID_SIDE";
         case RejectReason::InvalidType:            return "INVALID_ORDER_TYPE";
         case RejectReason::InvalidTimeInForce:     return "INVALID_TIME_IN_FORCE";
+        case RejectReason::InsufficientFunds:      return "INSUFFICIENT_FUNDS";
         default:                                   return "UNKNOWN";
     }
 }
@@ -143,6 +143,8 @@ inline std::string reject_msg(RejectReason r) {
         case RejectReason::Unauthorized:           return "User ID does not own this order";
         case RejectReason::InvalidSide:            return "Side must be 'buy' or 'sell'";
         case RejectReason::InvalidType:            return "Order type must be 'limit' or 'market'";
+        case RejectReason::InvalidTimeInForce:     return "Time-in-force must be 'gtc', 'ioc', or 'fok'";
+        case RejectReason::InsufficientFunds:      return "Insufficient available balance for order";
         case RejectReason::InvalidTimeInForce:     return "Time in force must be 'gtc', 'ioc', or 'fok'";
         default:                                   return "Unknown error";
     }

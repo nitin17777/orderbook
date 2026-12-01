@@ -3,6 +3,7 @@
 #include "orderbook/book.hpp"
 #include "orderbook/event_log.hpp"
 #include "orderbook/events.hpp"
+#include "orderbook/ledger.hpp"
 #include "orderbook/snapshot.hpp"
 #include "orderbook/types.hpp"
 
@@ -99,6 +100,16 @@ public:
                 return reject(RejectReason::DuplicateClientOrderId);
         }
 
+        // Pre-trade balance risk gate (rejects before order ID assignment, WAL, or book)
+        uint64_t worst_case_quote = 0;
+        if (ledger_) {
+            if (order.side == Side::Buy && order.type == OrderType::Market) {
+                worst_case_quote = estimate_market_buy_cost(order.quantity);
+            }
+            if (!ledger_->can_reserve(order, worst_case_quote))
+                return reject(RejectReason::InsufficientFunds);
+        }
+
         // 2. Order ID assignment
         if (order.id == INVALID_ORDER_ID) {
             order.id = next_order_id_++;
@@ -114,6 +125,9 @@ public:
             ev.accepted.side       = order.side;
             ev.accepted.order_type = order.type;
             ev.accepted.tif        = order.tif;
+            if (ledger_) {
+                ledger_->on_order_accepted(order, ev.accepted.header.seq, worst_case_quote);
+            }
             sink(ev);
         }
 
@@ -133,6 +147,9 @@ public:
             ev.fill.maker_id = f.maker_id;
             ev.fill.price    = f.price;
             ev.fill.quantity = f.quantity;
+            if (ledger_) {
+                ledger_->on_fill(ev.fill);
+            }
             sink(ev);
 
             // Clean up fully-filled makers from client mapping
@@ -151,6 +168,9 @@ public:
                 ev.cancelled.header        = make_header(EventTag::OrderCancelled, now);
                 ev.cancelled.order_id      = order.id;
                 ev.cancelled.remaining_qty = remaining;
+                if (ledger_) {
+                    ledger_->on_cancel(ev.cancelled);
+                }
                 sink(ev);
             }
         } else {
@@ -169,6 +189,9 @@ public:
                     ev.cancelled.header        = make_header(EventTag::OrderCancelled, now);
                     ev.cancelled.order_id      = order.id;
                     ev.cancelled.remaining_qty = remaining;
+                    if (ledger_) {
+                        ledger_->on_cancel(ev.cancelled);
+                    }
                     sink(ev);
                 }
             }
@@ -219,6 +242,9 @@ public:
         ev.cancelled.header        = make_header(EventTag::OrderCancelled, now);
         ev.cancelled.order_id      = id;
         ev.cancelled.remaining_qty = remaining;
+        if (ledger_) {
+            ledger_->on_cancel(ev.cancelled);
+        }
         sink(ev);
 
         check_cadence_snapshot();
@@ -297,6 +323,9 @@ public:
         if (new_price <= 0)
             return reject(RejectReason::InvalidPrice);
 
+        if (ledger_ && !ledger_->can_modify(id, new_price, new_qty))
+            return reject(RejectReason::InsufficientFunds);
+
         Side side = existing->side;
 
         // 1. Emit EventOrderModified before state change
@@ -307,6 +336,9 @@ public:
             ev.modified.new_price    = new_price;
             ev.modified.new_quantity = new_qty;
             ev.modified.side         = side;
+            if (ledger_) {
+                ledger_->on_modify(id, new_price, new_qty, ev.modified.header.seq);
+            }
             sink(ev);
         }
 
@@ -328,6 +360,9 @@ public:
             ev.fill.maker_id = f.maker_id;
             ev.fill.price    = f.price;
             ev.fill.quantity = f.quantity;
+            if (ledger_) {
+                ledger_->on_fill(ev.fill);
+            }
             sink(ev);
 
             if (book_.find(f.maker_id) == nullptr)
@@ -343,6 +378,9 @@ public:
                 ev.cancelled.header        = make_header(EventTag::OrderCancelled, now);
                 ev.cancelled.order_id      = id;
                 ev.cancelled.remaining_qty = remaining;
+                if (ledger_) {
+                    ledger_->on_cancel(ev.cancelled);
+                }
                 sink(ev);
             }
         }
@@ -443,6 +481,9 @@ public:
         snapshot_cadence_ = cadence;
         auto_compact_ = auto_compact;
     }
+
+    void attach_ledger(BalanceLedger* ledger) noexcept { ledger_ = ledger; }
+    BalanceLedger* ledger() const noexcept { return ledger_; }
 
     // Replay a log file into a fresh OrderBook.
     // Returns the reconstructed book and the fill history.
@@ -662,8 +703,23 @@ private:
         }
     }
 
+    uint64_t estimate_market_buy_cost(Quantity qty) const {
+        uint64_t cost = 0;
+        Quantity remaining = qty;
+        for (const auto& [price, queue] : book_.asks()) {
+            for (const auto& o : queue) {
+                Quantity take = std::min(remaining, o.open_quantity());
+                cost += static_cast<uint64_t>(price) * take;
+                remaining -= take;
+                if (remaining == 0) return cost;
+            }
+        }
+        return cost;
+    }
+
     EventLog  log_;
     OrderBook book_;
+    BalanceLedger* ledger_{nullptr};
     OrderId   next_order_id_{1};
     uint64_t  next_seq_{1};  // gapless event sequence number; first event = 1
     std::string snapshot_dir_{};

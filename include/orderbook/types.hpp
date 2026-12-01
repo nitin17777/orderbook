@@ -49,7 +49,8 @@ enum class RejectReason : uint8_t {
     Unauthorized,
     InvalidSide,
     InvalidType,
-    InvalidTimeInForce
+    InvalidTimeInForce,
+    InsufficientFunds
 };
 
 inline const char* to_string(RejectReason reason) {
@@ -64,6 +65,7 @@ inline const char* to_string(RejectReason reason) {
         case RejectReason::InvalidSide:            return "InvalidSide";
         case RejectReason::InvalidType:            return "InvalidType";
         case RejectReason::InvalidTimeInForce:     return "InvalidTimeInForce";
+        case RejectReason::InsufficientFunds:      return "InsufficientFunds";
     }
     return "Unknown";
 }
