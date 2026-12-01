@@ -158,6 +158,13 @@ build CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj: CXX_COMPILER__or
   OBJECT_DIR = CMakeFiles\orderbook_tests.dir
   OBJECT_FILE_DIR = CMakeFiles\orderbook_tests.dir\tests
 
+build CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj: CXX_COMPILER__orderbook_tests_unscanned_Release E$:/orderbook/tests/test_auth.cpp || cmake_object_order_depends_target_orderbook_tests
+  DEP_FILE = CMakeFiles\orderbook_tests.dir\tests\test_auth.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
+  INCLUDES = -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes
+  OBJECT_DIR = CMakeFiles\orderbook_tests.dir
+  OBJECT_FILE_DIR = CMakeFiles\orderbook_tests.dir\tests
+
 build CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj: CXX_COMPILER__orderbook_tests_unscanned_Release E$:/orderbook/tests/differential/test_snapshot.cpp || cmake_object_order_depends_target_orderbook_tests
   DEP_FILE = CMakeFiles\orderbook_tests.dir\tests\differential\test_snapshot.cpp.obj.d
   FLAGS = -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic
@@ -187,7 +194,7 @@ build CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj
 #############################################
 # Link the executable orderbook_tests.exe
 
-build orderbook_tests.exe: CXX_EXECUTABLE_LINKER__orderbook_tests_Release CMakeFiles/orderbook_tests.dir/tests/test_order.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_snapshot_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_latency_histogram.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_differential.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj | liborderbook_lib.a _deps/catch2-build/src/libCatch2Main.a _deps/catch2-build/src/libCatch2.a || _deps/catch2-build/src/libCatch2.a _deps/catch2-build/src/libCatch2Main.a liborderbook_lib.a
+build orderbook_tests.exe: CXX_EXECUTABLE_LINKER__orderbook_tests_Release CMakeFiles/orderbook_tests.dir/tests/test_order.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_snapshot_recovery.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_latency_histogram.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_ledger.cpp.obj CMakeFiles/orderbook_tests.dir/tests/test_auth.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_snapshot.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_differential.cpp.obj CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj | liborderbook_lib.a _deps/catch2-build/src/libCatch2Main.a _deps/catch2-build/src/libCatch2.a || _deps/catch2-build/src/libCatch2.a _deps/catch2-build/src/libCatch2Main.a liborderbook_lib.a
   FLAGS = -O3 -DNDEBUG
   LINK_LIBRARIES = liborderbook_lib.a  _deps/catch2-build/src/libCatch2Main.a  _deps/catch2-build/src/libCatch2.a  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\orderbook_tests.dir

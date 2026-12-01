@@ -26,6 +26,7 @@
 //   g_sessions is accessed exclusively on that thread.
 // ────────────────────────────────────────────────────────────────────────────
 
+#include "orderbook/auth.hpp"
 #include "orderbook/engine.hpp"
 #include "orderbook/json_codec.hpp"
 #include "orderbook/market_data.hpp"
@@ -72,6 +73,7 @@ static std::set<Session*> g_sessions;   // single-threaded — no locking needed
 struct GatewayState {
     Engine         engine;
     MarketDataFeed feed;
+    AuthManager    auth;
 
     explicit GatewayState(const std::string& log_path)
         : engine(log_path, DurabilityPolicy::FlushOnWrite)
@@ -132,7 +134,8 @@ public:
         return channels_.contains(std::string(ch));
     }
 
-    UserId user_id() const noexcept { return user_id_; }
+    UserId user_id() const noexcept { return auth_.user_id(); }
+    bool   authenticated() const noexcept { return auth_.is_authenticated(); }
 
 private:
     // ── Handshake ─────────────────────────────────────────────────────────────
@@ -169,14 +172,32 @@ private:
         auto msg = codec::decode(text);
         std::visit([this](auto&& req) {
             using T = std::decay_t<decltype(req)>;
-            if constexpr (std::is_same_v<T, codec::ParseError>)       handle_error(req);
-            else if constexpr (std::is_same_v<T, codec::PlaceOrderReq>)    handle_place(req);
-            else if constexpr (std::is_same_v<T, codec::CancelOrderReq>)   handle_cancel(req);
-            else if constexpr (std::is_same_v<T, codec::ModifyOrderReq>)   handle_modify(req);
-            else if constexpr (std::is_same_v<T, codec::SubscribeReq>)     handle_subscribe(req);
-            else if constexpr (std::is_same_v<T, codec::GetSnapshotReq>)   handle_snapshot(req);
+            if constexpr (std::is_same_v<T, codec::ParseError>)           handle_error(req);
+            else if constexpr (std::is_same_v<T, codec::AuthenticateReq>) handle_authenticate(req);
+            else if constexpr (std::is_same_v<T, codec::PlaceOrderReq>)   handle_place(req);
+            else if constexpr (std::is_same_v<T, codec::CancelOrderReq>)  handle_cancel(req);
+            else if constexpr (std::is_same_v<T, codec::ModifyOrderReq>)  handle_modify(req);
+            else if constexpr (std::is_same_v<T, codec::SubscribeReq>)    handle_subscribe(req);
+            else if constexpr (std::is_same_v<T, codec::GetSnapshotReq>)  handle_snapshot(req);
         }, msg);
         do_read();
+    }
+
+    // ── Authenticate ──────────────────────────────────────────────────────────
+
+    void handle_authenticate(const codec::AuthenticateReq& req) {
+        if (!auth_.login(state_.auth, req.token)) {
+            send_system_error(req.req_id, "UNAUTHORIZED", "Invalid token or session already bound to another user");
+            return;
+        }
+        json j = {
+            {"req_id",  req.req_id},
+            {"type",    "authenticated"},
+            {"channel", "system"},
+            {"status",  "ok"},
+            {"payload", {{"user_id", auth_.user_id()}}}
+        };
+        enqueue(j.dump());
     }
 
     // ── Parse error ───────────────────────────────────────────────────────────
@@ -187,9 +208,16 @@ private:
 
     // ── Place order ───────────────────────────────────────────────────────────
 
-    void handle_place(const codec::PlaceOrderReq& req) {
-        if (user_id_ == INVALID_USER_ID && req.user_id != INVALID_USER_ID)
-            user_id_ = req.user_id;
+    void handle_place(const codec::PlaceOrderReq& raw_req) {
+        auto uid = auth_.authorize_user(raw_req.user_id);
+        if (!uid.has_value()) {
+            send_system_error(raw_req.req_id, "UNAUTHORIZED",
+                auth_.is_authenticated() ? "Cannot act on behalf of another user" : "Authentication required");
+            return;
+        }
+
+        codec::PlaceOrderReq req = raw_req;
+        req.user_id = *uid;
 
         Order order{};
         order.user_id         = req.user_id;
@@ -285,7 +313,15 @@ private:
 
     // ── Cancel order ──────────────────────────────────────────────────────────
 
-    void handle_cancel(const codec::CancelOrderReq& req) {
+    void handle_cancel(const codec::CancelOrderReq& raw_req) {
+        auto uid = auth_.authorize_user(raw_req.user_id);
+        if (!uid.has_value()) {
+            send_system_error(raw_req.req_id, "UNAUTHORIZED",
+                auth_.is_authenticated() ? "Cannot cancel on behalf of another user" : "Authentication required");
+            return;
+        }
+        codec::CancelOrderReq req = raw_req;
+        req.user_id = *uid;
         ClientOrderId clord_id = req.client_order_id.value_or(INVALID_CLIENT_ORDER_ID);
         BroadcastBatch batch;
 
@@ -323,7 +359,15 @@ private:
 
     // ── Modify order ──────────────────────────────────────────────────────────
 
-    void handle_modify(const codec::ModifyOrderReq& req) {
+    void handle_modify(const codec::ModifyOrderReq& raw_req) {
+        auto uid = auth_.authorize_user(raw_req.user_id);
+        if (!uid.has_value()) {
+            send_system_error(raw_req.req_id, "UNAUTHORIZED",
+                auth_.is_authenticated() ? "Cannot modify on behalf of another user" : "Authentication required");
+            return;
+        }
+        codec::ModifyOrderReq req = raw_req;
+        req.user_id = *uid;
         ClientOrderId clord_id = req.client_order_id.value_or(INVALID_CLIENT_ORDER_ID);
         BroadcastBatch batch;
 
@@ -397,6 +441,14 @@ private:
     // ── Subscribe ─────────────────────────────────────────────────────────────
 
     void handle_subscribe(const codec::SubscribeReq& req) {
+        for (const auto& ch : req.channels) {
+            if (!auth_.can_subscribe(ch)) {
+                send_system_error(req.req_id, "UNAUTHORIZED",
+                    "Authentication required for private channel: " + ch);
+                return;
+            }
+        }
+
         bool new_depth = false;
         for (const auto& ch : req.channels) {
             if (!channels_.contains(ch) && ch == std::string(CH_DEPTH))
@@ -506,7 +558,7 @@ private:
     beast::flat_buffer             buf_;
     GatewayState&                  state_;
     std::set<std::string>          channels_;
-    UserId                         user_id_{INVALID_USER_ID};
+    SessionAuth                    auth_;
     std::deque<std::string>        outbound_;
     bool                           writing_{false};
 };

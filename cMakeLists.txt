@@ -56,6 +56,7 @@ add_executable(orderbook_tests
   tests/test_workload_generator.cpp
   tests/test_latency_histogram.cpp
   tests/test_ledger.cpp
+  tests/test_auth.cpp
   tests/differential/test_snapshot.cpp
   tests/differential/test_differential.cpp
   tests/differential/test_market_data.cpp

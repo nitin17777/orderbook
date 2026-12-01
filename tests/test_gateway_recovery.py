@@ -62,6 +62,16 @@ async def run_scenario():
         initial_snap = json.loads(await asyncio.wait_for(ws.recv(), timeout=3.0))
         assert initial_snap["type"] == "depth_snapshot"
 
+        # Authenticate session as user 100
+        await ws.send(json.dumps({
+            "req_id": "auth-1",
+            "type": "authenticate",
+            "payload": {"token": "tok-100"}
+        }))
+        auth_ack = json.loads(await asyncio.wait_for(ws.recv(), timeout=3.0))
+        assert auth_ack["type"] == "authenticated"
+        assert auth_ack["payload"]["user_id"] == 100
+
         # Place resting sell order: 15 @ 105
         await ws.send(json.dumps({
             "req_id": "order-1",
@@ -114,6 +124,16 @@ async def run_scenario():
         assert asks[0]["price"] == 105
         assert asks[0]["qty"] == 15
         print("[Phase 2] Snapshot correctly reflects recovered resting order (15 @ 105)!")
+
+        # Authenticate session as user 200
+        await ws2.send(json.dumps({
+            "req_id": "auth-2",
+            "type": "authenticate",
+            "payload": {"token": "tok-200"}
+        }))
+        auth_ack2 = json.loads(await asyncio.wait_for(ws2.recv(), timeout=3.0))
+        assert auth_ack2["type"] == "authenticated"
+        assert auth_ack2["payload"]["user_id"] == 200
 
         # Place crossing buy order: 5 @ 105
         await ws2.send(json.dumps({
