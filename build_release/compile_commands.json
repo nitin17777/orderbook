@@ -1,0 +1,884 @@
+[
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_lib.dir\\src\\order.cpp.obj -c E:\\orderbook\\src\\order.cpp",
+  "file": "E:\\orderbook\\src\\order.cpp",
+  "output": "CMakeFiles\\orderbook_lib.dir\\src\\order.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_lib.dir\\src\\book.cpp.obj -c E:\\orderbook\\src\\book.cpp",
+  "file": "E:\\orderbook\\src\\book.cpp",
+  "output": "CMakeFiles\\orderbook_lib.dir\\src\\book.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_lib.dir\\src\\fast_book.cpp.obj -c E:\\orderbook\\src\\fast_book.cpp",
+  "file": "E:\\orderbook\\src\\fast_book.cpp",
+  "output": "CMakeFiles\\orderbook_lib.dir\\src\\fast_book.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_lib.dir\\src\\engine.cpp.obj -c E:\\orderbook\\src\\engine.cpp",
+  "file": "E:\\orderbook\\src\\engine.cpp",
+  "output": "CMakeFiles\\orderbook_lib.dir\\src\\engine.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_order.cpp.obj -c E:\\orderbook\\tests\\test_order.cpp",
+  "file": "E:\\orderbook\\tests\\test_order.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_order.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_engine.cpp.obj -c E:\\orderbook\\tests\\test_engine.cpp",
+  "file": "E:\\orderbook\\tests\\test_engine.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_engine.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_event_log.cpp.obj -c E:\\orderbook\\tests\\test_event_log.cpp",
+  "file": "E:\\orderbook\\tests\\test_event_log.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_event_log.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_recovery.cpp.obj -c E:\\orderbook\\tests\\test_recovery.cpp",
+  "file": "E:\\orderbook\\tests\\test_recovery.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_recovery.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_snapshot_recovery.cpp.obj -c E:\\orderbook\\tests\\test_snapshot_recovery.cpp",
+  "file": "E:\\orderbook\\tests\\test_snapshot_recovery.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_snapshot_recovery.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_workload_generator.cpp.obj -c E:\\orderbook\\tests\\test_workload_generator.cpp",
+  "file": "E:\\orderbook\\tests\\test_workload_generator.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_workload_generator.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\test_latency_histogram.cpp.obj -c E:\\orderbook\\tests\\test_latency_histogram.cpp",
+  "file": "E:\\orderbook\\tests\\test_latency_histogram.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\test_latency_histogram.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj -c E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
+  "file": "E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_snapshot.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_differential.cpp.obj -c E:\\orderbook\\tests\\differential\\test_differential.cpp",
+  "file": "E:\\orderbook\\tests\\differential\\test_differential.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_differential.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_market_data.cpp.obj -c E:\\orderbook\\tests\\differential\\test_market_data.cpp",
+  "file": "E:\\orderbook\\tests\\differential\\test_market_data.cpp",
+  "output": "CMakeFiles\\orderbook_tests.dir\\tests\\differential\\test_market_data.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_fuzz.dir\\tests\\differential\\fuzz_main.cpp.obj -c E:\\orderbook\\tests\\differential\\fuzz_main.cpp",
+  "file": "E:\\orderbook\\tests\\differential\\fuzz_main.cpp",
+  "output": "CMakeFiles\\orderbook_fuzz.dir\\tests\\differential\\fuzz_main.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/tests/differential -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_fuzz.dir\\tests\\differential\\test_snapshot.cpp.obj -c E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
+  "file": "E:\\orderbook\\tests\\differential\\test_snapshot.cpp",
+  "output": "CMakeFiles\\orderbook_fuzz.dir\\tests\\differential\\test_snapshot.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -IE:/orderbook/include -IE:/orderbook/build/_deps/benchmark-src/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_bench.dir\\benchmarks\\bench_order.cpp.obj -c E:\\orderbook\\benchmarks\\bench_order.cpp",
+  "file": "E:\\orderbook\\benchmarks\\bench_order.cpp",
+  "output": "CMakeFiles\\orderbook_bench.dir\\benchmarks\\bench_order.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_latency.dir\\benchmarks\\latency_bench.cpp.obj -c E:\\orderbook\\benchmarks\\latency_bench.cpp",
+  "file": "E:\\orderbook\\benchmarks\\latency_bench.cpp",
+  "output": "CMakeFiles\\orderbook_latency.dir\\benchmarks\\latency_bench.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -o CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj -c E:\\orderbook\\src\\main.cpp",
+  "file": "E:\\orderbook\\src\\main.cpp",
+  "output": "CMakeFiles\\orderbook_cli.dir\\src\\main.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBOOST_ASIO_HEADER_ONLY -DNOMINMAX -D_WIN32_WINNT=0x0601 -IE:/orderbook/include -isystem C:/msys64/mingw64/include -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -g0 -O2 -o CMakeFiles\\orderbook_gateway.dir\\src\\gateway.cpp.obj -c E:\\orderbook\\src\\gateway.cpp",
+  "file": "E:\\orderbook\\src\\gateway.cpp",
+  "output": "CMakeFiles\\orderbook_gateway.dir\\src\\gateway.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\catch_chronometer.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\catch_chronometer.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\catch_chronometer.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\catch_chronometer.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_analyse.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_analyse.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_analyse.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_analyse.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_benchmark_function.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_benchmark_function.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_benchmark_function.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_benchmark_function.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_run_for_at_least.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_run_for_at_least.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_run_for_at_least.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_run_for_at_least.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_stats.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_stats.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\benchmark\\detail\\catch_stats.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\benchmark\\detail\\catch_stats.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generator_exception.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generator_exception.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generator_exception.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generator_exception.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generators.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generators.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generators.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generators.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generators_random.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generators_random.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\generators\\catch_generators_random.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\generators\\catch_generators_random.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_automake.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_automake.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_automake.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_automake.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_common_base.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_common_base.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_common_base.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_common_base.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_compact.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_compact.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_compact.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_compact.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_console.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_console.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_console.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_console.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_cumulative_base.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_cumulative_base.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_cumulative_base.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_cumulative_base.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_event_listener.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_event_listener.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_event_listener.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_event_listener.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_helpers.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_helpers.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_helpers.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_helpers.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_json.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_json.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_json.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_json.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_junit.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_junit.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_junit.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_junit.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_multi.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_multi.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_multi.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_multi.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_registrars.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_registrars.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_registrars.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_registrars.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_sonarqube.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_sonarqube.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_sonarqube.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_sonarqube.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_streaming_base.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_streaming_base.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_streaming_base.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_streaming_base.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_tap.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_tap.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_tap.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_tap.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_teamcity.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_teamcity.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_teamcity.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_teamcity.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_xml.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_xml.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\reporters\\catch_reporter_xml.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\reporters\\catch_reporter_xml.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_capture.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_capture.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_capture.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_capture.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_config.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_config.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_config.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_config.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_exception.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_exception.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_exception.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_exception.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_generatortracker.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_generatortracker.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_generatortracker.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_generatortracker.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_registry_hub.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_registry_hub.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_registry_hub.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_registry_hub.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_reporter.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_reporter.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_reporter.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_reporter.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_reporter_factory.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_reporter_factory.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_reporter_factory.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_reporter_factory.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_testcase.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_testcase.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\interfaces\\catch_interfaces_testcase.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\interfaces\\catch_interfaces_testcase.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_approx.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_approx.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_approx.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_approx.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_assertion_result.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_assertion_result.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_assertion_result.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_assertion_result.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_config.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_config.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_config.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_config.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_get_random_seed.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_get_random_seed.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_get_random_seed.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_get_random_seed.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_message.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_message.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_message.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_message.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_registry_hub.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_registry_hub.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_registry_hub.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_registry_hub.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_session.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_session.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_session.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_session.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_tag_alias_autoregistrar.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_tag_alias_autoregistrar.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_tag_alias_autoregistrar.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_tag_alias_autoregistrar.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_test_case_info.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_test_case_info.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_test_case_info.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_test_case_info.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_test_spec.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_test_spec.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_test_spec.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_test_spec.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_timer.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_timer.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_timer.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_timer.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_tostring.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_tostring.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_tostring.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_tostring.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_totals.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_totals.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_totals.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_totals.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_translate_exception.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_translate_exception.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_translate_exception.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_translate_exception.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_version.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_version.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\catch_version.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\catch_version.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_assertion_handler.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_assertion_handler.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_assertion_handler.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_assertion_handler.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_case_insensitive_comparisons.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_case_insensitive_comparisons.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_case_insensitive_comparisons.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_case_insensitive_comparisons.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_clara.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_clara.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_clara.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_clara.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_commandline.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_commandline.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_commandline.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_commandline.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_console_colour.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_console_colour.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_console_colour.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_console_colour.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_context.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_context.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_context.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_context.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_debug_console.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_debug_console.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_debug_console.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_debug_console.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_debugger.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_debugger.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_debugger.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_debugger.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_decomposer.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_decomposer.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_decomposer.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_decomposer.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_enforce.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_enforce.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_enforce.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_enforce.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_enum_values_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_enum_values_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_enum_values_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_enum_values_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_errno_guard.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_errno_guard.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_errno_guard.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_errno_guard.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_exception_translator_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_exception_translator_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_exception_translator_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_exception_translator_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_fatal_condition_handler.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_fatal_condition_handler.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_fatal_condition_handler.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_fatal_condition_handler.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_floating_point_helpers.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_floating_point_helpers.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_floating_point_helpers.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_floating_point_helpers.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_getenv.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_getenv.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_getenv.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_getenv.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_istream.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_istream.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_istream.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_istream.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_jsonwriter.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_jsonwriter.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_jsonwriter.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_jsonwriter.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_lazy_expr.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_lazy_expr.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_lazy_expr.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_lazy_expr.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_leak_detector.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_leak_detector.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_leak_detector.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_leak_detector.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_list.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_list.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_list.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_list.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_message_info.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_message_info.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_message_info.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_message_info.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_output_redirect.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_output_redirect.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_output_redirect.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_output_redirect.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_parse_numbers.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_parse_numbers.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_parse_numbers.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_parse_numbers.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_polyfills.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_polyfills.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_polyfills.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_polyfills.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_random_number_generator.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_random_number_generator.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_random_number_generator.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_random_number_generator.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_random_seed_generation.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_random_seed_generation.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_random_seed_generation.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_random_seed_generation.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reporter_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reporter_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reporter_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reporter_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reporter_spec_parser.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reporter_spec_parser.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reporter_spec_parser.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reporter_spec_parser.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_result_type.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_result_type.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_result_type.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_result_type.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reusable_string_stream.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reusable_string_stream.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_reusable_string_stream.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_reusable_string_stream.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_run_context.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_run_context.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_run_context.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_run_context.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_section.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_section.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_section.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_section.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_singletons.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_singletons.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_singletons.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_singletons.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_source_line_info.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_source_line_info.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_source_line_info.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_source_line_info.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_startup_exception_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_startup_exception_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_startup_exception_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_startup_exception_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_stdstreams.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_stdstreams.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_stdstreams.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_stdstreams.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_string_manip.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_string_manip.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_string_manip.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_string_manip.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_stringref.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_stringref.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_stringref.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_stringref.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_tag_alias_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_tag_alias_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_tag_alias_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_tag_alias_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_info_hasher.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_info_hasher.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_info_hasher.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_info_hasher.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_registry_impl.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_registry_impl.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_registry_impl.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_registry_impl.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_tracker.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_tracker.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_case_tracker.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_case_tracker.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_failure_exception.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_failure_exception.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_failure_exception.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_failure_exception.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_registry.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_registry.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_registry.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_registry.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_spec_parser.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_spec_parser.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_test_spec_parser.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_test_spec_parser.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_textflow.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_textflow.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_textflow.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_textflow.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_uncaught_exceptions.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_uncaught_exceptions.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_uncaught_exceptions.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_uncaught_exceptions.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_wildcard_pattern.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_wildcard_pattern.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_wildcard_pattern.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_wildcard_pattern.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_xmlwriter.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_xmlwriter.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_xmlwriter.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\internal\\catch_xmlwriter.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_container_properties.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_container_properties.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_container_properties.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_container_properties.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_exception.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_exception.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_exception.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_exception.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_floating_point.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_floating_point.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_floating_point.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_floating_point.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_predicate.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_predicate.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_predicate.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_predicate.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_quantifiers.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_quantifiers.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_quantifiers.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_quantifiers.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_string.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_string.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_string.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_string.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_templated.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_templated.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\catch_matchers_templated.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\catch_matchers_templated.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\internal\\catch_matchers_impl.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\internal\\catch_matchers_impl.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\matchers\\internal\\catch_matchers_impl.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2.dir\\catch2\\matchers\\internal\\catch_matchers_impl.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -IE:/orderbook/build/_deps/catch2-src/src/catch2/.. -IE:/orderbook/build_release/_deps/catch2-build/generated-includes -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -ffile-prefix-map=E:/orderbook/build/_deps/catch2-src/= -o _deps\\catch2-build\\src\\CMakeFiles\\Catch2WithMain.dir\\catch2\\internal\\catch_main.cpp.obj -c E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_main.cpp",
+  "file": "E:\\orderbook\\build\\_deps\\catch2-src\\src\\catch2\\internal\\catch_main.cpp",
+  "output": "_deps\\catch2-build\\src\\CMakeFiles\\Catch2WithMain.dir\\catch2\\internal\\catch_main.cpp.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -DBENCHMARK_VERSION=\\\"v1.9.4\\\" -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_api_internal.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_api_internal.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_api_internal.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_api_internal.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_name.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_name.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_name.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_name.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_register.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_register.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_register.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_register.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_runner.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_runner.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_runner.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\benchmark_runner.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\check.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\check.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\check.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\check.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\colorprint.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\colorprint.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\colorprint.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\colorprint.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\commandlineflags.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\commandlineflags.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\commandlineflags.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\commandlineflags.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\complexity.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\complexity.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\complexity.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\complexity.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\console_reporter.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\console_reporter.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\console_reporter.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\console_reporter.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\counter.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\counter.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\counter.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\counter.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\csv_reporter.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\csv_reporter.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\csv_reporter.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\csv_reporter.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\json_reporter.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\json_reporter.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\json_reporter.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\json_reporter.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\perf_counters.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\perf_counters.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\perf_counters.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\perf_counters.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\reporter.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\reporter.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\reporter.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\reporter.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\statistics.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\statistics.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\statistics.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\statistics.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\string_util.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\string_util.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\string_util.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\string_util.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\sysinfo.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\sysinfo.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\sysinfo.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\sysinfo.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\timers.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\timers.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\timers.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark.dir\\timers.cc.obj"
+},
+{
+  "directory": "E:/orderbook/build_release",
+  "command": "C:\\mys\\mingw64\\bin\\c++.exe -DBENCHMARK_STATIC_DEFINE -DHAVE_STD_REGEX -DHAVE_STEADY_CLOCK -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE -IE:/orderbook/build/_deps/benchmark-src/include -IE:/orderbook/build/_deps/benchmark-src/src   -Wall  -Wextra  -Wshadow  -Wfloat-equal  -Wold-style-cast  -Wconversion  -Werror  -Wsuggest-override  -pedantic  -pedantic-errors  -fstrict-aliasing  -Wno-deprecated-declarations  -Wno-deprecated  -Wstrict-aliasing -O3 -DNDEBUG -std=c++17 -fvisibility=hidden -fno-keep-inline-dllexport -Wall -Wextra -Wpedantic -o _deps\\benchmark-build\\src\\CMakeFiles\\benchmark_main.dir\\benchmark_main.cc.obj -c E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_main.cc",
+  "file": "E:\\orderbook\\build\\_deps\\benchmark-src\\src\\benchmark_main.cc",
+  "output": "_deps\\benchmark-build\\src\\CMakeFiles\\benchmark_main.dir\\benchmark_main.cc.obj"
+}
+]

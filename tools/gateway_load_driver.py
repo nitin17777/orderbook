@@ -256,11 +256,12 @@ async def wait_for_connection(uri, max_retries=20, delay=0.1):
             await asyncio.sleep(delay)
     raise RuntimeError(f"Could not connect to Gateway at {uri}")
 
-async def run_load_driver(uri, profile, count, seed):
+async def run_load_driver(uri, profile, count, seed, rate=0.0):
     print(f"Connecting to Gateway at {uri}...")
     sim = MarketSimulatorPy(seed=seed, profile=profile)
     latencies = []
     pending_requests = {}
+    send_times = {}
 
     ws = await wait_for_connection(uri)
 
@@ -268,12 +269,13 @@ async def run_load_driver(uri, profile, count, seed):
         try:
             async for raw in ws:
                 try:
+                    t_recv = time.perf_counter()
                     msg = json.loads(raw)
                     rid = msg.get("req_id")
                     if rid and rid in pending_requests:
                         fut = pending_requests[rid]
                         if not fut.done():
-                            fut.set_result(msg)
+                            fut.set_result((msg, t_recv))
                 except Exception:
                     pass
         except Exception:
@@ -282,28 +284,54 @@ async def run_load_driver(uri, profile, count, seed):
     rx_task = asyncio.create_task(rx_loop())
 
     try:
-        print(f"Connected. Running profile '{profile}' ({count} commands, seed={seed})...")
+        mode_str = f"Open-loop @ {rate:.0f} ops/s (CO-corrected)" if rate > 0 else "Closed-loop (service + RTT)"
+        print(f"Connected. Running profile '{profile}' ({count} commands, seed={seed}, mode={mode_str})...")
         start_time = time.perf_counter()
+        loop = asyncio.get_running_loop()
 
-        for i in range(count):
-            rid = f"req-{i+1}"
-            cmd = sim.next_command()
-            payload_str = cmd.to_gateway_json(req_id=rid)
+        if rate > 0:
+            interval = 1.0 / rate
+            futs = []
+            for i in range(count):
+                intended_t = start_time + i * interval
+                now = time.perf_counter()
+                if intended_t > now:
+                    await asyncio.sleep(intended_t - now)
+                rid = f"req-{i+1}"
+                cmd = sim.next_command()
+                payload_str = cmd.to_gateway_json(req_id=rid)
+                fut = loop.create_future()
+                pending_requests[rid] = fut
+                send_times[rid] = intended_t
+                futs.append((rid, fut))
+                await ws.send(payload_str)
 
-            loop = asyncio.get_running_loop()
-            fut = loop.create_future()
-            pending_requests[rid] = fut
+            for rid, fut in futs:
+                try:
+                    _, t_recv = await asyncio.wait_for(fut, timeout=5.0)
+                    latencies.append((t_recv - send_times[rid]) * 1_000_000)
+                except asyncio.TimeoutError:
+                    print(f"[warn] timeout waiting for {rid}", flush=True)
+                finally:
+                    pending_requests.pop(rid, None)
+        else:
+            for i in range(count):
+                rid = f"req-{i+1}"
+                cmd = sim.next_command()
+                payload_str = cmd.to_gateway_json(req_id=rid)
 
-            t0 = time.perf_counter()
-            await ws.send(payload_str)
-            try:
-                await asyncio.wait_for(fut, timeout=2.0)
-                t1 = time.perf_counter()
-                latencies.append((t1 - t0) * 1_000_000) # microseconds
-            except asyncio.TimeoutError:
-                print(f"[warn] timeout waiting for {rid}", flush=True)
-            finally:
-                pending_requests.pop(rid, None)
+                fut = loop.create_future()
+                pending_requests[rid] = fut
+
+                t0 = time.perf_counter()
+                await ws.send(payload_str)
+                try:
+                    _, t1 = await asyncio.wait_for(fut, timeout=2.0)
+                    latencies.append((t1 - t0) * 1_000_000) # microseconds
+                except asyncio.TimeoutError:
+                    print(f"[warn] timeout waiting for {rid}", flush=True)
+                finally:
+                    pending_requests.pop(rid, None)
 
         total_time = time.perf_counter() - start_time
         ops_per_sec = count / total_time if total_time > 0 else 0
@@ -340,6 +368,7 @@ def main():
     parser.add_argument("--profile", default="balanced", choices=["balanced", "market_maker_heavy", "aggressive_taker", "burst_stress", "deep_book"])
     parser.add_argument("--count", type=int, default=500, help="Number of simulated operations")
     parser.add_argument("--seed", type=int, default=42, help="Deterministic PRNG seed")
+    parser.add_argument("--rate", type=float, default=0.0, help="Open-loop arrival rate in ops/sec (0 = closed-loop)")
     parser.add_argument("--spawn", action="store_true", help="Spawn gateway binary automatically")
     parser.add_argument("--binary", default="build/orderbook_gateway.exe", help="Gateway binary path")
     parser.add_argument("--log", default="gateway_load.log", help="Gateway WAL log path")
@@ -360,7 +389,7 @@ def main():
 
     uri = f"ws://{args.host}:{args.port}"
     try:
-        asyncio.run(run_load_driver(uri, args.profile, args.count, args.seed))
+        asyncio.run(run_load_driver(uri, args.profile, args.count, args.seed, args.rate))
     finally:
         if proc:
             proc.terminate()

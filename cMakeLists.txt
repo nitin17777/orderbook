@@ -54,6 +54,7 @@ add_executable(orderbook_tests
   tests/test_recovery.cpp
   tests/test_snapshot_recovery.cpp
   tests/test_workload_generator.cpp
+  tests/test_latency_histogram.cpp
   tests/differential/test_snapshot.cpp
   tests/differential/test_differential.cpp
   tests/differential/test_market_data.cpp
@@ -74,6 +75,11 @@ add_executable(orderbook_bench
   benchmarks/bench_order.cpp
 )
 target_link_libraries(orderbook_bench PRIVATE orderbook_lib benchmark::benchmark)
+
+add_executable(orderbook_latency
+  benchmarks/latency_bench.cpp
+)
+target_link_libraries(orderbook_latency PRIVATE orderbook_lib)
 
 # --- CLI ---
 add_executable(orderbook_cli

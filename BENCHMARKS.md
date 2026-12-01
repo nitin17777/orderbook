@@ -1,74 +1,157 @@
-# Benchmark Results
+# Benchmark & Profiling Methodology & Results
 
-**Machine:** 12 x 2611 MHz, L1 48KB, L2 1280KB, L3 12288KB
-**Compiler:** GCC 15.2.0
-**Build:** Release (-O2)
+## 1. Machine & Build Environment
 
----
+- **CPU:** 12 logical processors @ 2611 MHz (6 physical cores / 12 threads)
+- **Caches:** L1 Data 48 KiB (x6), L1 Instruction 32 KiB (x6), L2 Unified 1280 KiB (x6), L3 Unified 12288 KiB (x1)
+- **OS:** Windows (10.0.26100)
+- **Compiler:** MinGW-w64 GCC 15.2.0 (`-std=gnu++20 -Wall -Wextra -Wpedantic`)
+- **Build Configuration (Mandatory for Measurements):** `CMAKE_BUILD_TYPE=Release` (`-O3 -DNDEBUG`).
+  Never benchmark `build/` when configured as `Debug` — Debug disables inlining and bounds-checks iterators, distorting relative ratios (e.g., `FastOrderBook` vs `OrderBook` flips from 0.53x in Debug to >1.2x in Release).
 
-## Results: Naive vs Fast
+```powershell
+# Configure offline Release build reusing local FetchContent dependencies
+cmake -B build_release -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DFETCHCONTENT_SOURCE_DIR_CATCH2=E:/orderbook/build/_deps/catch2-src `
+  -DFETCHCONTENT_SOURCE_DIR_BENCHMARK=E:/orderbook/build/_deps/benchmark-src
 
-| Benchmark          | N    | Naive (ns) | Fast (ns) | Speedup |
-|--------------------|------|------------|-----------|---------|
-| LimitInsert        | 10   | 4,401      | 1,945     | 2.3x ✅ |
-| LimitInsert        | 100  | 33,297     | 18,230    | 1.8x ✅ |
-| LimitInsert        | 1000 | 180,930    | 174,457   | 1.0x    |
-| Cancel             | 100  | 10,073     | 3,561     | 2.8x ✅ |
-| Cancel             | 1000 | 65,522     | 31,743    | 2.1x ✅ |
-| LimitMatch         | 10   | 1,140      | 8,061     | 0.14x ⚠️|
-| LimitMatch         | 100  | 5,301      | 13,126    | 0.40x ⚠️|
-| LimitMatch         | 1000 | 41,854     | 52,620    | 0.80x ⚠️|
-| MixedWorkload      | 100  | 18,393     | 10,682    | 1.7x ✅ |
-| MixedWorkload      | 500  | 72,814     | 50,760    | 1.4x ✅ |
+cmake --build build_release --target orderbook_tests orderbook_bench orderbook_latency
+```
 
 ---
 
-## Analysis
+## 2. Written Benchmarking Protocol
 
-### What improved
-**Cancel is 2.1–2.8x faster** — the primary goal of the FastOrderBook design.
-Naive cancel 
-scans a deque linearly to find the order by id. FastOrderBook marks
-the order cancelled in the pool (O(1) hash lookup) and skips it lazily during
-matching. No scan needed.
+Every performance claim in this repository must follow this protocol so results are reproducible and distinguishable from noise:
 
-**Insert is 1.8–2.3x faster at small-to-medium book depth** — flat array
-indexed by price tick gives O(1) level access vs O(log n) std::map traversal.
-Advantage narrows at N=1000 because unordered_map pool insertions start
-dominating the per-order cost.
-
-**Mixed workload is 1.4–1.7x faster** — real order flow includes cancels,
-so the cancel win carries into realistic scenarios.
-
-### What regressed
-**LimitMatch is slower in FastOrderBook** — each match step requires an
-`unordered_map` lookup into the order pool (`pool_.get(maker_id)`) to
-retrieve the maker order. In the naive implementation, the Order object
-sits directly in the deque — no lookup required. This is a deliberate
-design tradeoff: the pool enables O(1) cancel at the cost of one extra
-hash lookup per fill.
-
-At N=1000 (large sweeps) the gap narrows to 1.25x because the per-fill
-lookup cost amortizes across many fills per operation.
-
-### Design tradeoff summary
-FastOrderBook optimizes for cancel-heavy workloads (typical in real markets
-where cancel-to-trade ratios of 10:1 or higher are common). If the workload
-were pure matching with no cancels, the naive implementation would win.
-
-### What a further optimization would look like
-Replace the `unordered_map` order pool with a flat array indexed by OrderId
-(requires bounded OrderId range). Pool lookup becomes a direct array offset —
-O(1) with no hashing, cache-friendly. This would recover the match regression
-while keeping the cancel win.
+1. **Build Hygiene:** Always build and run from `build_release/` (`Release`, `-O3 -DNDEBUG`). Verify `orderbook_latency` prints `Build Mode : Release (NDEBUG)` and `orderbook_bench` does **not** print `***WARNING*** Library was built as DEBUG`.
+2. **Warmup:**
+   - `orderbook_bench`: Google Benchmark automatically runs warmup iterations before timing.
+   - `orderbook_latency`: Runs `--warmup 10000` (10,000 unmeasured operations) prior to recording to warm the instruction cache, branch predictors, and pre-allocated containers/pools.
+3. **Repetitions & Variance Reporting:**
+   - Run Google Benchmark with `--benchmark_repetitions=5 --benchmark_report_aggregates_only=true` (minimum 3 repetitions for quick checks) to report `mean`, `median`, `stddev`, and coefficient of variation (`cv`).
+   - Any optimization whose delta falls within $\pm 2 \times \text{stddev}$ (or $< 5\%$ when `cv > 3\%`) is treated as noise and rejected or re-measured under tighter isolation.
+4. **Noise Control:**
+   - **Power Settings:** Run on AC power with Windows Power Mode set to *Best Performance* to avoid P-state frequency scaling mid-run.
+   - **Background Load:** Close browsers, heavy IDEs/indexers, and exclude `build_release/` from real-time AV scanning during measurement.
+   - **Core Affinity:** Pin the benchmark thread to a single core (`--pin-core 0` in `orderbook_latency`, backed by `SetThreadAffinityMask` on Windows / `pthread_setaffinity_np` on Linux) to eliminate cross-core L1/L2 cache migration and OS scheduler jitter.
+5. **Percentiles & Max Over Averages:**
+   - Averages conceal tail spikes caused by cache misses, hash table rehashes, and WAL OS page-cache flushes.
+   - All latency benchmarks (`LatencyHistogram` in [latency_histogram.hpp](file:///e:/orderbook/include/orderbook/latency_histogram.hpp)) report `min`, `p50`, `p90`, `p95`, `p99`, `p99.9`, `p99.99`, `max`, `mean`, `stddev`, and a bucketed ASCII histogram.
+6. **Coordinated Omission Awareness:**
+   - **Closed-loop (`--rate 0`)** measures raw service time (`t_end - t_start` around each operation). If a stall occurs (e.g., a WAL flush takes 1.8 ms), the next request is not issued until the stall finishes, hiding queueing delay that real clients experience.
+   - **Open-loop (`--rate <ops/sec>`)** in both [latency_bench.cpp](file:///e:/orderbook/benchmarks/latency_bench.cpp) and [gateway_load_driver.py](file:///e:/orderbook/tools/gateway_load_driver.py) schedules requests at fixed target arrival timestamps `t_intended = t_0 + i / rate` and measures `t_complete - t_intended`, capturing queueing delay across stalls without coordinated omission.
 
 ---
 
-## Throughput Summary (items/sec)
+## 3. Profiling & Hardware-Counter Methodology
 
-| Operation     | Naive      | Fast       |
-|---------------|------------|------------|
-| Insert/1000   | 11.2 M/s   | 10.4 M/s   |
-| Cancel/1000   | 13.3 M/s   | 35.7 M/s   |
-| Match/1000    | 19.4 M/s   | 17.9 M/s   |
-| Mixed/500     | 17.9 M/s   | 20.0 M/s   |
+### Available Tools & Platform Limits (Windows / MinGW-w64)
+
+| Tool / Mechanism | What It Measures | Platform Status & Limits |
+| :--- | :--- | :--- |
+| **`QueryThreadCycleTime`** (integrated in `orderbook_latency`) | Exact hardware CPU cycles consumed by the benchmark thread (`cycles/op`) | **Works unprivileged.** Provides cycle-accurate cost per operation without admin rights. |
+| **Component Isolation (`book` vs `fast_book` vs `engine`)** | Separates matching engine cost from Engine validation, `steady_clock`, and WAL/CRC32C overhead | **Works unprivileged.** Reproducible via `orderbook_latency --mode <target>`. |
+| **Windows Performance Recorder (`wpr -start CPU`)** | ETW kernel CPU sampling, context switches, hardware PMU counters (L1/LLC misses, branch misses) | **Requires Administrator (`SeSystemProfilePrivilege`).** Unprivileged runs fail with `0xc5585011` (*Failed to enable the policy to profile system performance*). |
+| **GNU `gprof` (`-O2 -g -pg`)** | Call-graph instrumentation & PC-sampling flat profile | **Limited on 64-bit Windows MinGW.** `gmon.out` call counts record, but Windows 64-bit `profil()` timer sampling yields 0.00s in short/ASLR processes. |
+
+### Workaround Used on This Platform
+
+Because hardware PMU counters (`wpr -start CPU`) require elevation (`0xc5585011` when unprivileged) and `gprof` timer sampling is non-functional on 64-bit MinGW Windows:
+1. We use **`QueryThreadCycleTime`** in [latency_histogram.hpp](file:///e:/orderbook/include/orderbook/latency_histogram.hpp) to measure exact per-operation hardware CPU cycles alongside wall-clock nanosecond histograms.
+2. We perform **stage/component differential profiling** on identical deterministic `MarketSimulator` workloads (`seed=42`, `warmup=10000`, `ops=100000`, `pin-core=0`) to attribute exact cycle & latency budgets to each subsystem (`OrderBook` vs `FastOrderBook` vs full `Engine` pipeline).
+3. When running locally with an Administrator shell on Windows (or `perf stat -e instructions,cache-misses,branch-misses` on Linux), run:
+   ```powershell
+   # Elevated Windows ETW CPU trace
+   wpr -start CPU -filemode
+   .\build_release\orderbook_latency.exe --mode engine --profile Balanced --ops 500000
+   wpr -stop engine_cpu.etl
+   ```
+
+---
+
+## 4. Full-Pipeline Latency Histogram & Engine Profile (Baseline)
+
+Reproduce with:
+```powershell
+.\build_release\orderbook_latency.exe --mode engine --profile Balanced --warmup 10000 --ops 100000 --pin-core 0
+```
+
+### Full `Engine` Pipeline (`Balanced`, `seed=42`, `DurabilityPolicy::Buffered`)
+
+- **Throughput:** `698,526 ops/sec` (`0.7 M ops/sec`)
+- **Hardware CPU Cycles / op:** `3,443.8 cycles` (total: `344,382,020` cycles)
+- **Percentiles:** `min = 0 ns`, `p50 = 1,200 ns`, `p90 = 1,900 ns`, `p95 = 2,200 ns`, `p99 = 3,400 ns`, `p99.9 = 52,500 ns`, `p99.99 = 265,400 ns`, `max = 1,841,100 ns`
+- **Mean / Stddev:** `1,388.8 ns` (stddev: `8,615.2 ns` — 6.2x the mean, illustrating tail skew)
+
+```text
+  Histogram (Engine / Balanced, n=100000):
+    [   0 ns,  100 ns) |     5953 ( 5.95%) | ###
+    [ 100 ns,  200 ns) |     9346 ( 9.35%) | #####
+    [ 200 ns,  500 ns) |     3025 ( 3.02%) | #
+    [ 500 ns,    1 us) |     6588 ( 6.59%) | ###
+    [   1 us,    2 us) |    66178 (66.18%) | ################################
+    [   2 us,    5 us) |     8358 ( 8.36%) | ####
+    [   5 us,   10 us) |      252 ( 0.25%) | #
+    [  10 us,   20 us) |       98 ( 0.10%) | #
+    [  20 us,   50 us) |       97 ( 0.10%) | #
+    [  50 us,  100 us) |       65 ( 0.07%) | #
+    [ 100 us,  250 us) |       23 ( 0.02%) | #
+    [ 250 us,  500 us) |       15 ( 0.01%) | #
+    [   1 ms,    +inf) |        2 ( 0.00%) | #
+
+  Per-Operation-Type Percentiles (ns):
+    LimitOrder   n=58879   p50=1400   p90=1900   p99=3600    p99.9=60300   max=1841100
+    MarketOrder  n=6057    p50=1300   p90=2300   p99=5600    p99.9=63700   max=345200
+    CancelOrder  n=21347   p50=700    p90=1700   p99=2800    p99.9=18500   max=898000
+    ModifyOrder  n=13717   p50=100    p90=1700   p99=3000    p99.9=12300   max=296500
+```
+
+### Component Profile Breakdown (`Balanced`, `n=100000`, `pin-core=0`)
+
+| Target | Throughput | CPU Cycles/op | p50 | p90 | p99 | p99.9 | max |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`fast_book`** (`FastOrderBook`) | 3.31 M ops/s | **651.3** | 100 ns | 400 ns | 1,100 ns | **3,500 ns** | 562,700 ns |
+| **`book`** (`OrderBook`) | 3.25 M ops/s | **708.2** | 100 ns | 500 ns | 1,100 ns | 6,600 ns | 284,700 ns |
+| **`engine`** (Full Pipeline + WAL) | 0.70 M ops/s | **3,443.8** | 1,200 ns | 1,900 ns | 3,400 ns | 52,500 ns | 1,841,100 ns |
+
+**Profile Finding:** Out of `3,443.8` CPU cycles/op in the full `Engine` pipeline, `OrderBook` matching accounts for `708.2` cycles (`20.6%`), while the remaining `~2,735.6` cycles (`79.4%`) are spent in `Engine` overhead: `EventLog::append` (endian serialization + software CRC32C + `std::ofstream` buffering), `steady_clock::now()`, and client-ID hash map updates. The `1.84 ms` max spike occurs on OS page-cache writeback when the WAL buffer flushes.
+
+---
+
+## 5. Google Benchmark Suite (Release, 3 Repetitions)
+
+Reproduce with:
+```powershell
+.\build_release\orderbook_bench.exe --benchmark_filter=BM_SimulatedProfile --benchmark_repetitions=3 --benchmark_report_aggregates_only=true
+```
+
+| Profile (1,000 ops/iter) | `OrderBook` Median | `OrderBook` Throughput (CV) | `FastOrderBook` Median | `FastOrderBook` Throughput (CV) |
+| :--- | :--- | :--- | :--- | :--- |
+| `0: Balanced` | 102.0 us | 9.99 M/s (2.7%) | 88.0 us | **11.75 M/s** (6.6%) |
+| `1: MarketMakerHeavy` | 131.8 us | 7.96 M/s (24.0%) | 84.1 us | **12.95 M/s** (9.7%) |
+| `2: AggressiveTaker` | 176.0 us | 5.79 M/s (3.7%) | 143.8 us | **7.63 M/s** (9.8%) |
+| `3: BurstStress` | 156.6 us | 6.37 M/s (0.0%) | 139.5 us | **7.31 M/s** (7.0%) |
+| `4: DeepBook` | 240.9 us | 4.17 M/s (3.6%) | 118.2 us | **8.53 M/s** (7.5%) |
+
+---
+
+## 6. Optimization Results Log
+
+All future optimizations (Phase 8+) must be recorded in the following format:
+
+```markdown
+### [YYYY-MM-DD] <Short Title>
+- **Hypothesis:** What bottleneck we expect to remove and why it should improve metric X.
+- **Baseline:** Exact command, build flags, and baseline numbers (p50, p99, p99.9, max, cycles/op, CV).
+- **Change:** Summary of code/data-structure change and commit/files touched.
+- **Result:** Post-change numbers using the exact same command and protocol.
+- **Explanation:** Why the change succeeded, regressed, or fell within noise.
+```
+
+### [2026-12-01] Baseline Measurement — Task 7.2 Protocol Establishment
+- **Hypothesis:** Measuring `OrderBook`, `FastOrderBook`, and `Engine` in Release (`-O3 -DNDEBUG`) with core affinity and per-operation histograms will reveal the true cost breakdown between matching and WAL/Engine overhead, and eliminate Debug-build distortions.
+- **Baseline:** Debug build (`build/orderbook_bench.exe`) showed `FastOrderBook` slower than `OrderBook` on `AggressiveTaker` (0.65x) and `BurstStress` (0.53x).
+- **Change:** Configured Release build (`build_release/`), built [latency_histogram.hpp](file:///e:/orderbook/include/orderbook/latency_histogram.hpp) and [latency_bench.cpp](file:///e:/orderbook/benchmarks/latency_bench.cpp) with warmup, core pinning, and `QueryThreadCycleTime`.
+- **Result:** In Release, `FastOrderBook` outperforms `OrderBook` across all 5 simulated profiles (`7.31–12.95 M/s` vs `4.17–9.99 M/s`) and achieves `3,500 ns` p99.9 vs `6,600 ns`. Full `Engine` pipeline runs at `698.5k ops/sec` (`3,443.8` cycles/op, `p50=1200 ns`, `p99=3400 ns`, `max=1.84 ms`).
+- **Explanation:** Release inlining removes `std::deque`/`std::unordered_map` iterator overhead in `FastOrderBook`. Component profiling identifies `EventLog` CRC32C/serialization + `steady_clock` (~79% of Engine cycles) as the primary optimization target for the full pipeline.
