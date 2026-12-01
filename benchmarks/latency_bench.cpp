@@ -20,6 +20,7 @@
 #include "orderbook/market_data.hpp"
 #include "orderbook/market_simulator.hpp"
 #include "orderbook/pipeline_engine.hpp"
+#include "orderbook/sharded_exchange.hpp"
 #include "orderbook/spsc_queue.hpp"
 
 #include <chrono>
@@ -712,6 +713,53 @@ int main(int argc, char* argv[]) {
 
         run_pipe("3-Thread Pipeline (BusySpin)", WaitStrategy::BusySpin);
         run_pipe("3-Thread Pipeline (AdaptiveYield)", WaitStrategy::AdaptiveYield);
+        return 0;
+    } else if (cfg.mode == "shard_bench") {
+        // Task 13.3: Measure 4-symbol throughput across 1, 2, and 4 engine shards
+        constexpr size_t OPS_PER_SYM = 25000; // 100,000 total ops across 4 symbols
+        std::vector<std::vector<SimCommand>> sym_cmds;
+        for (uint64_t s = 0; s < 4; ++s) {
+            MarketSimulator sim(100 + s, WorkloadProfile::balanced());
+            sym_cmds.push_back(sim.generate(OPS_PER_SYM));
+        }
+
+        std::cout << "=== Multi-Symbol Sharding Scaling (4 symbols, 100,000 total ops) ===\n";
+        for (size_t shards : {1u, 2u, 4u}) {
+            const std::string dir = "tmp_shard_bench_" + std::to_string(shards);
+            std::filesystem::remove_all(dir);
+            std::filesystem::create_directories(dir);
+            {
+                ShardedExchange ex(shards, dir, DurabilityPolicy::Buffered, WaitStrategy::AdaptiveYield, nullptr, true);
+                uint32_t s0 = ex.register_symbol("BTC-USD");
+                uint32_t s1 = ex.register_symbol("ETH-USD");
+                uint32_t s2 = ex.register_symbol("SOL-USD");
+                uint32_t s3 = ex.register_symbol("AVAX-USD");
+                uint32_t syms[4] = {s0, s1, s2, s3};
+
+                ex.start();
+                auto t0 = std::chrono::steady_clock::now();
+                for (size_t i = 0; i < OPS_PER_SYM; ++i) {
+                    for (int k = 0; k < 4; ++k) {
+                        const auto& c = sym_cmds[k][i];
+                        if (c.kind == SimCommandKind::LimitOrder || c.kind == SimCommandKind::MarketOrder) {
+                            ex.submit_add(syms[k], c.to_order());
+                        } else if (c.kind == SimCommandKind::CancelOrder) {
+                            ex.submit_cancel(syms[k], c.id, c.user_id, c.timestamp);
+                        } else {
+                            ex.submit_modify(syms[k], c.id, c.price, c.quantity, c.user_id, c.timestamp);
+                        }
+                    }
+                }
+                ex.stop();
+                auto t1 = std::chrono::steady_clock::now();
+                double sec = static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) / 1e9;
+                double ops_s = (OPS_PER_SYM * 4) / sec;
+                std::cout << std::fixed << std::setprecision(1)
+                          << "  " << shards << " Shard(s) : "
+                          << (ops_s / 1e6) << " M ops/s  (" << static_cast<uint64_t>(ops_s) << " ops/s)\n";
+            }
+            std::filesystem::remove_all(dir);
+        }
         return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";

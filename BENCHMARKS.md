@@ -290,6 +290,23 @@ All future optimizations (Phase 8+) must be recorded in the following format:
   - Performance: `AdaptiveYield` improved throughput by **+33.3%** (`785.7k ops/s` vs `589.3k ops/s`), while `BusySpin` regressed `-6.3%` when pinned to SMT siblings (Core 0 / Core 1).
 - **Explanation:** Pipelining `Engine` + WAL away from `MarketDataFeed` publishing yields real multi-core overlap (+33.3% throughput). However, on SMT CPUs where logical cores `0` and `1` share physical execution resources, `BusySpin` burns sibling execution slots, making `AdaptiveYield` (or pinning across distinct physical cores `0, 2, 4`) the superior default.
 
+### [2026-12-01] Task 13.3 — Multi-Symbol Support & Shared-Nothing Sharding
+- **Hypothesis:** Partitioning independent symbol `Engine`s across dedicated shard threads with `alignas(64)`-isolated `SpscQueue`s will scale throughput linearly with core count while keeping each symbol's event stream and state hash 100% isolated.
+- **Scaling Measurement (`orderbook_latency.exe --mode shard_bench`, 4 symbols, 100,000 total ops, Release `-O3 -DNDEBUG`):**
+
+| Shards | Throughput | Scaling Speedup |
+| :--- | :--- | :--- |
+| `1 Shard` (4 symbols on 1 thread) | 844,243 ops/s | 1.00x |
+| `2 Shards` (2 symbols/thread) | 1,701,658 ops/s | **2.02x** |
+| **`4 Shards`** (1 symbol/thread, Cores 0,2,4,6) | **3,364,092 ops/s** | **3.98x** |
+
+- **Change:** Implemented `ShardedExchange` ([sharded_exchange.hpp](file:///e:/orderbook/include/orderbook/sharded_exchange.hpp)) and isolation tests ([test_sharded_exchange.cpp](file:///e:/orderbook/tests/test_sharded_exchange.cpp)).
+- **Result:** All **158 Catch2 tests (43,224 assertions)** pass; interleaved multi-symbol submissions produce byte-identical per-symbol `Event` streams (`memcmp == 0`) and identical `state_hash()` vs isolated single-symbol runs.
+- **Cross-Symbol Coordination Tradeoffs:**
+  - **Shared Balances & Margin:** Matching and WAL persistence are embarrassingly parallel across symbols, *but* a user's Quote (`USD`) balance is shared across `BTC-USD` and `ETH-USD`. Naive sharded engines cannot enforce a shared balance concurrently without coordination.
+  - **Design Options:** (1) **Centralized Pre-Trade Risk Gate** on the Gateway/Router thread reserves funds before dispatching to shards and settles asynchronously (preserves lock-free shards, caps risk checks to 1 thread); (2) **Partitioned Sub-Accounts** per shard (preserves 3.98x linear scaling, fragments user capital); (3) **Cross-Shard Locks / 2PC** (avoided due to tail-latency spikes).
+
+
 
 
 

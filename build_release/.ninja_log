@@ -1,5 +1,5 @@
 # ninja log v7
-77	1100	8178256548172836	build.ninja	dbb5e85512b4af1
+51	993	8178259384324974	build.ninja	dbb5e85512b4af1
 70	624	8178097681206673	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/generators/catch_generator_exception.cpp.obj	7e3e3a2c2a1b9b6c
 130	3437	8178097681802102	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_event_listener.cpp.obj	78ac4d6e023d70b9
 38	3477	8178097680871562	_deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/catch_chronometer.cpp.obj	b2cbc37688cebb77
@@ -145,10 +145,10 @@
 108	36797	8178254906096099	CMakeFiles/orderbook_tests.dir/tests/test_event_log.cpp.obj	8f05793e0caf5ada
 145	36957	8178254906471848	CMakeFiles/orderbook_tests.dir/tests/test_workload_generator.cpp.obj	1d93ce73fb83a128
 98	44584	8178254905992283	CMakeFiles/orderbook_tests.dir/tests/test_engine.cpp.obj	49108b9e6960b9f5
-5585	48234	8178254960871924	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
-48235	48500	8178255387367743	orderbook_latency.exe	4a9548097991697d
+71	29821	8178256976937550	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
+29823	30176	8178257274466695	orderbook_latency.exe	4a9548097991697d
 4417	44790	8178254949191938	CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj	de2d419e284b57fe
-44791	45340	8178255352923106	orderbook_tests.exe	302cf371d4f97cc3
+83	817	8178256977060847	orderbook_tests.exe	958f80ba9f153086
 13910	27724	8178252287207201	CMakeFiles/orderbook_fuzz.dir/tests/differential/test_snapshot.cpp.obj	6be5cf08154b3a96
 10452	38307	8178252252628232	CMakeFiles/orderbook_fuzz.dir/tests/differential/fuzz_main.cpp.obj	e19e50cdc6ed8a07
 38308	39981	8178252531183781	orderbook_fuzz.exe	cf7f730a65239427
@@ -162,8 +162,9 @@
 27725	59841	8178252425353152	CMakeFiles/orderbook_alloc_prof.dir/benchmarks/alloc_prof.cpp.obj	fdf87c3e2239ce2f
 59841	60285	8178252746517819	orderbook_alloc_prof.exe	ee0ed18e0284e42b
 202	10923	8178254907035997	CMakeFiles/orderbook_tests.dir/tests/test_spsc_queue.cpp.obj	5ba10ed7dc625eda
-51	993	8178256548172836	build.ninja	dbb5e85512b4af1
 50	23474	8178256549379182	CMakeFiles/orderbook_tests.dir/tests/test_pipeline_engine.cpp.obj	154bbc9094317dd1
-83	817	8178256977060847	orderbook_tests.exe	958f80ba9f153086
-71	29821	8178256976937550	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
-29823	30176	8178257274466695	orderbook_latency.exe	4a9548097991697d
+50	943	8178259384324974	build.ninja	dbb5e85512b4af1
+55	23313	8178259385600269	CMakeFiles/orderbook_tests.dir/tests/test_sharded_exchange.cpp.obj	813e452443203822
+23314	23737	8178259618196316	orderbook_tests.exe	f9ec084af833589d
+61	31449	8178259385660343	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
+31449	31952	8178259699547677	orderbook_latency.exe	4a9548097991697d
