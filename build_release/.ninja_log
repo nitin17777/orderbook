@@ -168,3 +168,7 @@
 10595	10810	8178114678073978	orderbook_latency.exe	4a9548097991697d
 61	12460	8178114572742687	CMakeFiles/orderbook_tests.dir/tests/differential/test_market_data.cpp.obj	de2d419e284b57fe
 12460	12804	8178114696724995	orderbook_tests.exe	560fc08d33f69e34
+35	1121	8178122697180203	CMakeFiles/orderbook_lib.dir/src/fast_book.cpp.obj	332df763098952a2
+1121	1263	8178122708048546	liborderbook_lib.a	c73670eb49e895f5
+42	8997	8178122697250253	CMakeFiles/orderbook_latency.dir/benchmarks/latency_bench.cpp.obj	e0b642fa2c215722
+8998	9221	8178122786808159	orderbook_latency.exe	4a9548097991697d

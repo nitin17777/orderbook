@@ -299,6 +299,190 @@ int main(int argc, char* argv[]) {
                       << std::setw(18) << (fast_dummy_ns - naive_ns) << "\n";
         }
         return 0;
+    } else if (cfg.mode == "scan_bench") {
+        // Task 8.2: Compare Linear Scan vs 1-Level Occupancy Bitset vs 2-Level Hierarchical Bitset
+        // across Dense, Sparse, and One-Sided (Emptying) book shapes.
+        static constexpr std::size_t L1_W = PriceLevelArray::L1_WORDS;
+        static constexpr std::size_t L2_W = PriceLevelArray::L2_WORDS;
+
+        struct ScanModels {
+            std::vector<uint8_t> occupied;
+            std::array<uint64_t, L1_W> l1{};
+            std::array<uint64_t, L2_W> l2{};
+
+            ScanModels() : occupied(NUM_LEVELS, 0) {}
+
+            void clear() {
+                std::fill(occupied.begin(), occupied.end(), 0);
+                l1.fill(0);
+                l2.fill(0);
+            }
+
+            void set(Price p) {
+                std::size_t idx = static_cast<std::size_t>(p - MIN_PRICE);
+                occupied[idx] = 1;
+                std::size_t w1 = idx >> 6;
+                l1[w1] |= (1ULL << (idx & 63));
+                l2[w1 >> 6] |= (1ULL << (w1 & 63));
+            }
+
+            Price linear_up(Price from) const noexcept {
+                for (std::size_t idx = static_cast<std::size_t>(from - MIN_PRICE); idx < NUM_LEVELS; ++idx) {
+                    if (occupied[idx]) return static_cast<Price>(idx) + MIN_PRICE;
+                }
+                return MAX_PRICE + 1;
+            }
+
+            Price bitset_1l_up(Price from) const noexcept {
+                std::size_t idx = static_cast<std::size_t>(from - MIN_PRICE);
+                std::size_t w1 = idx >> 6;
+                unsigned b1 = static_cast<unsigned>(idx & 63);
+                uint64_t masked = l1[w1] & (~0ULL << b1);
+                if (masked != 0) {
+                    return static_cast<Price>((w1 << 6) + std::countr_zero(masked)) + MIN_PRICE;
+                }
+                for (std::size_t w = w1 + 1; w < L1_W; ++w) {
+                    if (l1[w] != 0) {
+                        return static_cast<Price>((w << 6) + std::countr_zero(l1[w])) + MIN_PRICE;
+                    }
+                }
+                return MAX_PRICE + 1;
+            }
+
+            Price bitset_2l_up(Price from) const noexcept {
+                std::size_t idx = static_cast<std::size_t>(from - MIN_PRICE);
+                std::size_t w1 = idx >> 6;
+                unsigned b1 = static_cast<unsigned>(idx & 63);
+                uint64_t masked = l1[w1] & (~0ULL << b1);
+                if (masked != 0) {
+                    return static_cast<Price>((w1 << 6) + std::countr_zero(masked)) + MIN_PRICE;
+                }
+                std::size_t w2 = w1 >> 6;
+                unsigned b2 = static_cast<unsigned>(w1 & 63);
+                if (b2 < 63) {
+                    uint64_t m2 = l2[w2] & (~0ULL << (b2 + 1));
+                    if (m2 != 0) {
+                        std::size_t nw1 = (w2 << 6) + std::countr_zero(m2);
+                        return static_cast<Price>((nw1 << 6) + std::countr_zero(l1[nw1])) + MIN_PRICE;
+                    }
+                }
+                for (std::size_t i = w2 + 1; i < L2_W; ++i) {
+                    if (l2[i] != 0) {
+                        std::size_t nw1 = (i << 6) + std::countr_zero(l2[i]);
+                        return static_cast<Price>((nw1 << 6) + std::countr_zero(l1[nw1])) + MIN_PRICE;
+                    }
+                }
+                return MAX_PRICE + 1;
+            }
+        };
+
+        auto bench_scan = [](auto&& fn, int iters = 50000) -> std::pair<double, double> {
+            // Warmup
+            volatile Price sink = 0;
+            for (int i = 0; i < 5000; ++i) sink = fn();
+
+            const uint64_t c0 = read_thread_cycles();
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int i = 0; i < iters; ++i) {
+                sink = fn();
+            }
+            const auto t1 = std::chrono::steady_clock::now();
+            const uint64_t c1 = read_thread_cycles();
+            (void)sink;
+
+            double ns_per_op = static_cast<double>(
+                std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) / iters;
+            double cyc_per_op = (c1 > c0) ? static_cast<double>(c1 - c0) / iters : 0.0;
+            return {ns_per_op, cyc_per_op};
+        };
+
+        ScanModels m;
+        std::cout << "Price-Level Scan Comparison (50,000 iters, pinned core):\n";
+        std::cout << std::left << std::setw(22) << "Book Shape"
+                  << std::right << std::setw(18) << "Linear (ns/cyc)"
+                  << std::setw(20) << "1L Bitset (ns/cyc)"
+                  << std::setw(20) << "2L Bitset (ns/cyc)" << "\n";
+
+        auto print_shape = [&](const char* label, Price query_from) {
+            auto [ln, lc]   = bench_scan([&]() { return m.linear_up(query_from); });
+            auto [b1n, b1c] = bench_scan([&]() { return m.bitset_1l_up(query_from); });
+            auto [b2n, b2c] = bench_scan([&]() { return m.bitset_2l_up(query_from); });
+
+            std::ostringstream s0, s1, s2;
+            s0 << std::fixed << std::setprecision(1) << ln << " / " << std::setprecision(0) << lc;
+            s1 << std::fixed << std::setprecision(1) << b1n << " / " << std::setprecision(0) << b1c;
+            s2 << std::fixed << std::setprecision(1) << b2n << " / " << std::setprecision(0) << b2c;
+
+            std::cout << std::left << std::setw(22) << label
+                      << std::right << std::setw(18) << s0.str()
+                      << std::setw(20) << s1.str()
+                      << std::setw(20) << s2.str() << "\n";
+        };
+
+        // 1. Dense: next active level is 1 tick away (5001)
+        m.clear();
+        for (Price p = 5000; p <= 5500; ++p) m.set(p);
+        print_shape("Dense (gap=1)", 5001);
+
+        // 2. Medium Sparse: next active level is 1000 ticks away (1100)
+        m.clear();
+        m.set(1100);
+        print_shape("Sparse (gap=1000)", 100);
+
+        // 3. Extreme Sparse: next active level is 9800 ticks away (9900)
+        m.clear();
+        m.set(9900);
+        print_shape("Sparse (gap=9800)", 100);
+
+        // 4. One-Sided / Emptying: ask side empty, scan 100..10000 -> MAX_PRICE+1
+        m.clear();
+        print_shape("One-Sided (empty)", 100);
+
+        // End-to-end FastOrderBook sweep latency across book shapes
+        auto make_lim = [](OrderId id, Side s, Price p, Quantity q) {
+            Order o{};
+            o.id = id; o.side = s; o.type = OrderType::Limit;
+            o.status = OrderStatus::Accepted;
+            o.price = p; o.quantity = q; o.filled = 0; o.timestamp = id;
+            return o;
+        };
+
+        std::cout << "\nEnd-to-End FastOrderBook Sweep (median ns, 200 trials):\n";
+        auto run_e2e_shape = [&](const char* label, auto&& setup_fn, Price buy_price, Quantity buy_qty) {
+            FastOrderBook fb;
+            std::vector<uint64_t> times;
+            times.reserve(200);
+            for (int it = 0; it < 250; ++it) {
+                fb.reset();
+                setup_fn(fb);
+                auto t0 = std::chrono::steady_clock::now();
+                auto fills = fb.add(make_lim(999999, Side::Buy, buy_price, buy_qty));
+                auto t1 = std::chrono::steady_clock::now();
+                if (fills.empty()) std::abort();
+                if (it >= 50) {
+                    times.push_back(static_cast<uint64_t>(
+                        std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()));
+                }
+            }
+            std::sort(times.begin(), times.end());
+            std::cout << "  " << std::left << std::setw(28) << label
+                      << " p50=" << std::setw(6) << times[times.size() / 2] << " ns"
+                      << " p99=" << std::setw(6) << times[(times.size() * 99) / 100] << " ns\n";
+        };
+
+        run_e2e_shape("Dense (50 levels, gap=1)", [&](FastOrderBook& fb) {
+            for (int i = 0; i < 50; ++i) fb.add(make_lim(i + 1, Side::Sell, 5000 + i, 1));
+        }, 5050, 50);
+
+        run_e2e_shape("Sparse (50 levels, gap=190)", [&](FastOrderBook& fb) {
+            for (int i = 0; i < 50; ++i) fb.add(make_lim(i + 1, Side::Sell, 100 + i * 190, 1));
+        }, 10000, 50);
+
+        run_e2e_shape("One-Sided (1 level -> empty)", [&](FastOrderBook& fb) {
+            fb.add(make_lim(1, Side::Sell, 100, 10));
+        }, 100, 10);
+
+        return 0;
     } else {
         std::cerr << "Unknown mode: " << cfg.mode << "\n";
         return 1;

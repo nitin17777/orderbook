@@ -178,3 +178,22 @@ All future optimizations (Phase 8+) must be recorded in the following format:
   - Correctness: All 145 Catch2 tests (34,174 assertions) and 50-seed x 5,000-op differential fuzzing (250,000 ops) pass.
 - **Explanation:** Eliminating the O(NUM_LEVELS) empty-level scan via the 2-level bitset removed the ~5–6 us constant floor on `LimitMatch`, while dense slot-index intrusive queues eliminated per-fill hash lookups, deque allocations, and tombstones.
 
+### [2026-12-01] Task 8.2 — Price-Level Scanning Across Book Shapes (Linear vs 1-Level vs 2-Level Bitset)
+- **Hypothesis:** Under sparse or one-sided books, linear scanning across 10,000 ticks degrades to $O(\text{NUM\_LEVELS})$ (~3 us per empty level). A 1-level occupancy bitset (157 `uint64_t` words) reduces this by 64x, and adding a 2nd-level summary layer (3 `uint64_t` words = 24 bytes) with `std::countr_zero`/`std::countl_zero` bounds worst-case scanning to $O(1)$ (~1–2 ns) across all book shapes without hurting the dense fast path.
+- **Baseline & Comparison (`orderbook_latency.exe --mode scan_bench --pin-core 0`, 50,000 iters):**
+
+| Book Shape | Linear Scan (ns / cycles) | 1L Bitset (ns / cycles) | 2L Hierarchical Bitset (ns / cycles) | Winner |
+| :--- | :--- | :--- | :--- | :--- |
+| **Dense (gap = 1)** | 0.5 ns / 2 cyc | **0.1 ns / 0 cyc** | **0.1 ns / 0 cyc** | Tie (1L = 2L fast path) |
+| **Sparse (gap = 1,000)** | 332.2 ns / 863 cyc | 5.0 ns / 13 cyc | **1.0 ns / 3 cyc** | **2L Bitset (332x vs Linear, 5x vs 1L)** |
+| **Sparse (gap = 9,800)** | 2,720.4 ns / 6,935 cyc | 47.1 ns / 123 cyc | **1.6 ns / 4 cyc** | **2L Bitset (1,700x vs Linear, 29.4x vs 1L)** |
+| **One-Sided (empty)** | 3,103.5 ns / 7,842 cyc | 47.4 ns / 124 cyc | **0.9 ns / 2 cyc** | **2L Bitset (3,448x vs Linear, 52.7x vs 1L)** |
+
+- **End-to-End `FastOrderBook` Sweep (200 trials, median / p99):**
+  - `Dense (50 levels, gap=1)`: `p50 = 2,400 ns`, `p99 = 6,100 ns`
+  - `Sparse (50 levels, gap=190)`: `p50 = 2,700 ns`, `p99 = 4,000 ns` (sparse gap adds only ~300 ns across 50 level transitions)
+  - `One-Sided (1 level -> empty)`: `p50 = 200 ns`, `p99 = 200 ns`
+- **Change & Decision:** Kept the **2-Level Hierarchical Bitset** (`L1` 157 words + `L2` 3 words) in [fast_book.hpp](file:///e:/orderbook/include/orderbook/fast_book.hpp).
+- **Explanation:** On dense books, both 1L and 2L bitsets hit the exact same single-word `l1_[w1] & mask` fast path in 0–1 cycles (zero penalty for having L2). On sparse and one-sided books, 1L still loops over up to 157 words (124 cycles), whereas 2L skips empty 64-word blocks in a single 3-word L2 check (2–4 cycles), making `best_bid`/`best_ask` updates $O(1)$ regardless of book sparsity.
+
+
