@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrderBook Exchange — Live Trading Dashboard</title>
+  <title>OrderBook Exchange - Live Trading Dashboard</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="topbar">
     <div class="brand">
@@ -31,7 +33,8 @@
         <option value="">Public Only (No Auth)</option>
       </select>
       <button id="btnConnect" class="btn-primary">Connect</button>
-      <button id="btnSimDrop" class="btn-warn" title="Drop WebSocket to test auto-reconnect & snapshot resync">Simulate Drop</button>
+      <button id="btnSimDrop" class="btn-warn" title="Drop WebSocket to test auto-reconnect & snapshot resync">Simulate
+        Drop</button>
     </div>
   </header>
 
@@ -105,7 +108,12 @@
       <div class="panel-body" style="padding: 0">
         <table class="table-clean">
           <thead>
-            <tr><th>Price</th><th>Qty</th><th>Side</th><th>Seq</th></tr>
+            <tr>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Side</th>
+              <th>Seq</th>
+            </tr>
           </thead>
           <tbody id="tradesBody"></tbody>
         </table>
@@ -118,7 +126,14 @@
       <div class="panel-body" style="padding: 0">
         <table class="table-clean">
           <thead>
-            <tr><th>Order ID</th><th>Side</th><th>Price</th><th>Remaining</th><th>Status</th><th>Action</th></tr>
+            <tr>
+              <th>Order ID</th>
+              <th>Side</th>
+              <th>Price</th>
+              <th>Remaining</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
           </thead>
           <tbody id="openOrdersBody"></tbody>
         </table>
@@ -128,4 +143,5 @@
 
   <script src="app.js"></script>
 </body>
+
 </html>

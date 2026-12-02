@@ -5,7 +5,7 @@ gateway_load_driver.py — Realistic Market Workload Driver for Gateway (Task 7.
 Generates deterministic, profile-driven market traffic (limit orders, market orders,
 cancels, modifies) directly over WebSocket to test the live Gateway server under
 realistic market microstructure conditions.
-
+docker compose --profile full up --builddocker compose --profile full up --build
 Profiles supported:
   - balanced: Standard trading session
   - market_maker_heavy: High quote churn, rapid cancel/replace

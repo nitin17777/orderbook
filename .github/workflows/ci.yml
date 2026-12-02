@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake \
+            ninja-build \
+            libboost-dev \
+            libboost-system-dev \
+            nlohmann-json3-dev
+
+      - name: Configure CMake (Release)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build targets
+        run: cmake --build build --target orderbook_tests orderbook_fuzz orderbook_cli orderbook_gateway -j
+
+      - name: Run unit & chaos tests
+        run: ./build/orderbook_tests
+
+      - name: Run differential fuzzer
+        run: ./build/orderbook_fuzz

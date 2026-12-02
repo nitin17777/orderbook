@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     ca-certificates \
     libboost-dev \
+    libboost-system-dev \
     nlohmann-json3-dev \
     && rm -rf /var/lib/apt/lists/*
 

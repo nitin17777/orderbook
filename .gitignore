@@ -1,4 +1,9 @@
 build/
+build_*/
 .cache/
 *.o
+*.obj
+*.exe
+*.log
+*.snap
 .vscode/settings.json
